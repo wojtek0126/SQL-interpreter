@@ -12,10 +12,13 @@ server, database service, account, or external runtime CDN is needed.
   `transactions`, and `loans`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
-- The SELECT builder can join one additional table using an INNER or LEFT join;
+- The SELECT builder can join one additional table using INNER, LEFT,
+  RIGHT OUTER, or FULL OUTER JOIN;
   choose the matching columns and optionally select columns from either table.
   Qualify ambiguous column names in WHERE and ORDER BY (for example,
   `customers.customer_id`)
+  RIGHT OUTER JOIN keeps all rows from the joined table; FULL OUTER JOIN keeps
+  all rows from both tables. Unmatched columns appear as `NULL`.
 - Schema browser and admin demo reset button
 - A role switch that gives the regular-user demo `SELECT` access and the
   admin demo `SELECT`, `INSERT`, `UPDATE`, and `DELETE` access

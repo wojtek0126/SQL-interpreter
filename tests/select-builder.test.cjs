@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const initSqlJs = require("sql.js");
+const initBundledSqlJs = require("../site/vendor/sql.js/sql-wasm.js");
 const { buildSelect } = require("../site/select-builder.js");
 
 const query = {
@@ -42,6 +43,26 @@ test("join requires both matching columns", () => {
     () => buildSelect({ ...query, join: { ...query.join, rightColumn: "" } }),
     /Choose a matching column/
   );
+});
+
+test("right and full outer joins retain unmatched rows from the appropriate tables", async () => {
+  const SQL = await initBundledSqlJs();
+  const db = new SQL.Database();
+  try {
+    db.run(`
+      CREATE TABLE customers (id INTEGER, name TEXT);
+      CREATE TABLE accounts (customer_id INTEGER, balance INTEGER);
+      INSERT INTO customers VALUES (1, 'Alice'), (2, 'Bob');
+      INSERT INTO accounts VALUES (1, 100), (3, 300);
+    `);
+    const outerQuery = { ...query, order: "accounts.balance, customers.id" };
+    const rightJoin = { ...outerQuery, join: { ...query.join, type: "RIGHT OUTER" } };
+    const fullJoin = { ...outerQuery, join: { ...query.join, type: "FULL OUTER" } };
+    assert.deepEqual(db.exec(buildSelect(rightJoin))[0].values, [["Alice", 100], [null, 300]]);
+    assert.deepEqual(db.exec(buildSelect(fullJoin))[0].values, [["Bob", null], ["Alice", 100], [null, 300]]);
+  } finally {
+    db.close();
+  }
 });
 
 test("single-table SELECT preserves existing builder output", () => {
