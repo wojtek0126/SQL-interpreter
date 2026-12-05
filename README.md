@@ -20,6 +20,8 @@ server, database service, account, or external runtime CDN is needed.
   RIGHT OUTER JOIN keeps all rows from the joined table; FULL OUTER JOIN keeps
   all rows from both tables. Unmatched columns appear as `NULL`.
 - Schema browser and admin demo reset button
+- A join knowledge section beneath the SQL editor with banking examples for
+  each available join type
 - A role switch that gives the regular-user demo `SELECT` access and the
   admin demo `SELECT`, `INSERT`, `UPDATE`, and `DELETE` access
 

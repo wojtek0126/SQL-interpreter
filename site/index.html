@@ -82,6 +82,53 @@
           <div id="status" class="alert" hidden></div>
           <div id="results" class="results"></div>
         </div>
+
+        <section class="card join-guide" aria-labelledby="join-guide-title">
+          <h2 id="join-guide-title">Join knowledge</h2>
+          <p>Joins combine rows using an <code>ON</code> condition. The left table follows
+            <code>FROM</code>; the right table follows <code>JOIN</code>. Try these examples
+            in the SQL editor with the mock banking data.</p>
+          <details>
+            <summary>INNER JOIN</summary>
+            <p>Returns only matching rows from both tables. In banking, use it to list
+              accounts with their customers, excluding rows without a match.</p>
+            <pre><code>SELECT c.first_name, c.last_name, a.account_id, a.balance
+FROM customers c
+INNER JOIN accounts a ON c.customer_id = a.customer_id;</code></pre>
+          </details>
+          <details>
+            <summary>LEFT JOIN (LEFT OUTER JOIN)</summary>
+            <p>Keeps every row from the left table and matching rows from the right.
+              Use it to list all customers and their loans, including customers with no loan.</p>
+            <pre><code>SELECT c.first_name, c.last_name, l.loan_id, l.status
+FROM customers c
+LEFT JOIN loans l ON c.customer_id = l.customer_id;</code></pre>
+          </details>
+          <details>
+            <summary>RIGHT OUTER JOIN</summary>
+            <p>Keeps every row from the right table and matching rows from the left.
+              Use it to list all customers alongside any active loans. The active-loan
+              condition belongs in <code>ON</code> so customers without an active loan remain.</p>
+            <pre><code>SELECT c.first_name, c.last_name, l.loan_id, l.status
+FROM loans l
+RIGHT OUTER JOIN customers c
+  ON l.customer_id = c.customer_id AND l.status = 'active';</code></pre>
+          </details>
+          <details>
+            <summary>FULL OUTER JOIN</summary>
+            <p>Keeps matching rows plus unmatched rows from both tables. It can help
+              reconcile customer and loan records. Here, all customers and all loans appear,
+              but only active loans match their customers.</p>
+            <pre><code>SELECT c.first_name, c.last_name, l.loan_id, l.status
+FROM customers c
+FULL OUTER JOIN loans l
+  ON c.customer_id = l.customer_id AND l.status = 'active';</code></pre>
+          </details>
+          <p class="muted">Outer joins show <code>NULL</code> for columns on the unmatched
+            side. A row can be unmatched because it fails the <code>ON</code> condition,
+            not necessarily because its related record is missing. One-to-many relationships
+            can also produce multiple rows per customer.</p>
+        </section>
       </section>
     </div>
   </main>
