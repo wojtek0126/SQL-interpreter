@@ -118,6 +118,9 @@ ORDER BY tx_date DESC;`],
   const runButton = document.getElementById("run");
   const opSelect = document.getElementById("b-op");
   const tableSelect = document.getElementById("b-table");
+  const joinTableSelect = document.getElementById("b-join-table");
+  const joinLeftSelect = document.getElementById("b-join-left");
+  const joinRightSelect = document.getElementById("b-join-right");
   const columnsBox = document.getElementById("b-columns");
   let db;
   let tables = [];
@@ -211,6 +214,7 @@ ORDER BY tx_date DESC;`],
     tableSelect.replaceChildren();
     tables.forEach((table) => tableSelect.appendChild(new Option(table.name, table.name)));
     if (previous) tableSelect.value = previous;
+    updateJoinTables();
     renderBuilderColumns();
   }
 
@@ -218,10 +222,38 @@ ORDER BY tx_date DESC;`],
     return tables.find((table) => table.name === tableSelect.value);
   }
 
+  function updateJoinTables() {
+    const previous = joinTableSelect.value;
+    joinTableSelect.replaceChildren(new Option("None", ""));
+    tables.filter((table) => table.name !== tableSelect.value).forEach((table) =>
+      joinTableSelect.appendChild(new Option(table.name, table.name))
+    );
+    if (tables.some((table) => table.name === previous && table.name !== tableSelect.value)) {
+      joinTableSelect.value = previous;
+    }
+    updateJoinColumns();
+  }
+
+  function updateJoinColumns() {
+    const joinedTable = tables.find((table) => table.name === joinTableSelect.value);
+    for (const [select, table] of [[joinLeftSelect, currentTable()], [joinRightSelect, joinedTable]]) {
+      const previous = select.value;
+      select.replaceChildren(new Option("Choose a column", ""));
+      if (table) table.columns.forEach((column) => select.appendChild(new Option(column.name, column.name)));
+      if (table && table.columns.some((column) => column.name === previous)) select.value = previous;
+    }
+  }
+
   function renderBuilderColumns() {
     const operation = opSelect.value;
     const table = currentTable();
+    const joinedTable = operation === "SELECT"
+      ? tables.find((candidate) => candidate.name === joinTableSelect.value)
+      : null;
     columnsBox.replaceChildren();
+    document.getElementById("b-join-wrap").hidden = operation !== "SELECT";
+    document.getElementById("b-join-type-wrap").hidden = !joinedTable;
+    document.getElementById("b-join-columns").hidden = !joinedTable;
     document.getElementById("b-where-wrap").hidden = operation === "INSERT";
     document.getElementById("b-order-wrap").hidden = operation !== "SELECT";
     document.getElementById("b-limit-wrap").hidden = operation !== "SELECT";
@@ -235,14 +267,18 @@ ORDER BY tx_date DESC;`],
           : "New values (only filled-in columns are updated; type NULL for null):",
       "muted"
     ));
-    table.columns.forEach((column) => {
+    const selectableColumns = joinedTable
+      ? [table, joinedTable].flatMap((source) => source.columns.map((column) => ({ column, source })))
+      : table.columns.map((column) => ({ column, source: table }));
+    selectableColumns.forEach(({ column, source }) => {
       const label = el("label", null, "builder-col");
       if (operation === "SELECT") {
         const checkbox = el("input");
         checkbox.type = "checkbox";
         checkbox.value = column.name;
+        checkbox.dataset.table = source.name;
         label.appendChild(checkbox);
-        label.appendChild(document.createTextNode(" " + column.name));
+        label.appendChild(document.createTextNode(" " + (joinedTable ? source.name + "." : "") + column.name));
       } else {
         label.appendChild(document.createTextNode(column.name + " "));
         const input = el("input");
@@ -252,10 +288,6 @@ ORDER BY tx_date DESC;`],
       }
       columnsBox.appendChild(label);
     });
-  }
-
-  function quoteIdent(name) {
-    return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : '"' + name.replace(/"/g, '""') + '"';
   }
 
   function literal(value) {
@@ -272,26 +304,39 @@ ORDER BY tx_date DESC;`],
     const where = document.getElementById("b-where").value.trim();
     const order = document.getElementById("b-order").value.trim();
     const limit = document.getElementById("b-limit").value.trim();
-    const tableName = quoteIdent(table.name);
+    const tableName = SelectBuilder.quoteIdent(table.name);
     let sql = "";
     if (operation === "SELECT") {
-      const selected = [...columnsBox.querySelectorAll("input:checked")].map((checkbox) => quoteIdent(checkbox.value));
-      sql = "SELECT " + (selected.length ? selected.join(", ") : "*") + "\nFROM " + tableName;
-      if (where) sql += "\nWHERE " + where;
-      if (order) sql += "\nORDER BY " + order;
-      if (limit) sql += "\nLIMIT " + parseInt(limit, 10);
+      const columns = [...columnsBox.querySelectorAll("input:checked")].map((checkbox) => ({
+        table: checkbox.dataset.table,
+        column: checkbox.value,
+      }));
+      const join = joinTableSelect.value ? {
+        table: joinTableSelect.value,
+        type: document.getElementById("b-join-type").value,
+        leftColumn: joinLeftSelect.value,
+        rightColumn: joinRightSelect.value,
+      } : null;
+      try {
+        sqlBox.value = SelectBuilder.buildSelect({ table: table.name, columns, join, where, order, limit });
+      } catch (error) {
+        return showStatus(error.message, "error");
+      }
+      statusBox.hidden = true;
+      sqlBox.focus();
+      return;
     } else {
       const filled = [...columnsBox.querySelectorAll("input[data-column]")]
         .filter((input) => input.value.trim() !== "");
       if (operation === "INSERT") {
         if (!filled.length) return showStatus("Fill in at least one value to insert.", "error");
         sql = "INSERT INTO " + tableName + " (" +
-          filled.map((input) => quoteIdent(input.dataset.column)).join(", ") +
+          filled.map((input) => SelectBuilder.quoteIdent(input.dataset.column)).join(", ") +
           ")\nVALUES (" + filled.map((input) => literal(input.value)).join(", ") + ")";
       } else if (operation === "UPDATE") {
         if (!filled.length) return showStatus("Fill in at least one column to update.", "error");
         sql = "UPDATE " + tableName + "\nSET " +
-          filled.map((input) => quoteIdent(input.dataset.column) + " = " + literal(input.value)).join(", ");
+          filled.map((input) => SelectBuilder.quoteIdent(input.dataset.column) + " = " + literal(input.value)).join(", ");
         if (where) sql += "\nWHERE " + where;
       } else if (operation === "DELETE") {
         sql = "DELETE FROM " + tableName;
@@ -406,7 +451,14 @@ ORDER BY tx_date DESC;`],
   });
   roleSelect.addEventListener("change", setRole);
   opSelect.addEventListener("change", renderBuilderColumns);
-  tableSelect.addEventListener("change", renderBuilderColumns);
+  tableSelect.addEventListener("change", () => {
+    updateJoinTables();
+    renderBuilderColumns();
+  });
+  joinTableSelect.addEventListener("change", () => {
+    updateJoinColumns();
+    renderBuilderColumns();
+  });
   document.getElementById("b-generate").addEventListener("click", generateSql);
   document.getElementById("reset-db").addEventListener("click", () => {
     if (!confirm("Restore the database to the original mock data? All changes will be lost.")) return;

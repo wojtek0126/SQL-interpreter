@@ -12,6 +12,10 @@ server, database service, account, or external runtime CDN is needed.
   `transactions`, and `loans`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
+- The SELECT builder can join one additional table using an INNER or LEFT join;
+  choose the matching columns and optionally select columns from either table.
+  Qualify ambiguous column names in WHERE and ORDER BY (for example,
+  `customers.customer_id`)
 - Schema browser and admin demo reset button
 - A role switch that gives the regular-user demo `SELECT` access and the
   admin demo `SELECT`, `INSERT`, `UPDATE`, and `DELETE` access
@@ -56,7 +60,7 @@ disables schema changes and other command types.
 
 ## Tests
 
-The SQL role and single-statement policy has focused Node.js tests:
+The SQL policy, query builder, and browser persistence have Node.js tests:
 
 ```bash
 npm ci

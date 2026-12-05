@@ -46,6 +46,21 @@
             </label>
             <label>Table <select id="b-table"></select></label>
           </div>
+          <div id="b-join-wrap">
+            <div class="builder-row">
+              <label>Join table <select id="b-join-table"><option value="">None</option></select></label>
+              <label id="b-join-type-wrap" hidden>Join type
+                <select id="b-join-type">
+                  <option value="INNER">INNER JOIN</option>
+                  <option value="LEFT">LEFT JOIN</option>
+                </select>
+              </label>
+            </div>
+            <div class="builder-row" id="b-join-columns" hidden>
+              <label>Base table column <select id="b-join-left"></select></label>
+              <label>Joined table column <select id="b-join-right"></select></label>
+            </div>
+          </div>
           <div id="b-columns" class="builder-columns"></div>
           <div class="builder-row">
             <label id="b-where-wrap">WHERE <input id="b-where" placeholder="e.g. balance > 1000"></label>
@@ -71,6 +86,7 @@
   <script src="./vendor/sql.js/sql-wasm.js"></script>
   <script src="./query-policy.js"></script>
   <script src="./database-storage.js"></script>
+  <script src="./select-builder.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

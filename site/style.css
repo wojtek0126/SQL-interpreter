@@ -35,7 +35,7 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; f
 input, select { padding: 0.35rem 0.5rem; border: 1px solid #c8d1dc; border-radius: 4px; font-size: 0.9rem; }
 .actions { margin: 0.75rem 0; display: flex; gap: 0.5rem; }
 .builder-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.75rem; }
-.builder-row label[hidden] { display: none; }
+.builder-row[hidden], .builder-row label[hidden] { display: none; }
 .builder-columns { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 0.75rem; }
 .builder-columns p { flex-basis: 100%; margin: 0; }
 .alert { padding: 0.6rem 0.8rem; border-radius: 6px; margin: 0.5rem 0; }
