@@ -1,0 +1,418 @@
+(function () {
+  "use strict";
+
+  const MAX_ROWS = 500;
+  const schemaSql = `
+    PRAGMA foreign_keys = ON;
+    CREATE TABLE branches (
+      branch_id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL,
+      opened_on TEXT NOT NULL
+    );
+    CREATE TABLE customers (
+      customer_id INTEGER PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE, birth_date TEXT NOT NULL,
+      branch_id INTEGER NOT NULL REFERENCES branches(branch_id)
+    );
+    CREATE TABLE accounts (
+      account_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
+      account_type TEXT NOT NULL CHECK (account_type IN ('checking', 'savings', 'business')),
+      currency TEXT NOT NULL DEFAULT 'USD', balance NUMERIC NOT NULL DEFAULT 0,
+      opened_on TEXT NOT NULL
+    );
+    CREATE TABLE transactions (
+      transaction_id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(account_id),
+      tx_type TEXT NOT NULL CHECK (tx_type IN ('deposit', 'withdrawal', 'transfer_in', 'transfer_out', 'fee')),
+      amount NUMERIC NOT NULL CHECK (amount > 0), tx_date TEXT NOT NULL, description TEXT
+    );
+    CREATE TABLE loans (
+      loan_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
+      principal NUMERIC NOT NULL CHECK (principal > 0), interest_rate NUMERIC NOT NULL,
+      start_date TEXT NOT NULL, term_months INTEGER NOT NULL,
+      status TEXT NOT NULL CHECK (status IN ('active', 'paid', 'defaulted'))
+    );
+  `;
+  const seedRows = {
+    branches: [
+      [1, "Downtown", "New York", "2001-03-15"],
+      [2, "Riverside", "Chicago", "2008-07-01"],
+      [3, "Harbor", "San Francisco", "2015-11-20"],
+    ],
+    customers: [
+      [1, "Alice", "Johnson", "alice.johnson@example.com", "1985-04-12", 1],
+      [2, "Bob", "Smith", "bob.smith@example.com", "1979-09-30", 1],
+      [3, "Carla", "Diaz", "carla.diaz@example.com", "1992-01-05", 2],
+      [4, "David", "Kim", "david.kim@example.com", "1988-12-19", 2],
+      [5, "Eva", "Novak", "eva.novak@example.com", "1995-06-23", 3],
+      [6, "Frank", "Miller", "frank.miller@example.com", "1970-02-14", 3],
+      [7, "Grace", "Lee", "grace.lee@example.com", "2000-08-08", 1],
+      [8, "Henry", "Brown", "henry.brown@example.com", "1983-11-02", 2],
+    ],
+    accounts: [
+      [101, 1, "checking", "USD", 2500, "2015-05-01"],
+      [102, 1, "savings", "USD", 15000, "2016-01-10"],
+      [103, 2, "checking", "USD", 820.5, "2012-03-22"],
+      [104, 3, "checking", "USD", 4300.75, "2019-07-14"],
+      [105, 3, "savings", "EUR", 9100, "2020-02-02"],
+      [106, 4, "business", "USD", 52000, "2018-10-30"],
+      [107, 5, "checking", "USD", 150.25, "2021-04-18"],
+      [108, 6, "savings", "USD", 78000, "2010-06-06"],
+      [109, 6, "checking", "USD", 3200, "2010-06-06"],
+      [110, 7, "checking", "USD", 640, "2022-09-01"],
+      [111, 8, "business", "USD", 23500, "2017-12-12"],
+      [112, 8, "savings", "USD", 5000, "2019-03-03"],
+    ],
+    transactions: [
+      [1, 101, "deposit", 1200, "2024-01-03", "Salary"],
+      [2, 101, "withdrawal", 200, "2024-01-05", "ATM withdrawal"],
+      [3, 102, "deposit", 500, "2024-01-06", "Monthly savings"],
+      [4, 103, "fee", 5, "2024-01-07", "Account maintenance fee"],
+      [5, 104, "deposit", 3100, "2024-01-08", "Salary"],
+      [6, 104, "transfer_out", 1000, "2024-01-09", "Transfer to savings"],
+      [7, 105, "transfer_in", 1000, "2024-01-09", "Transfer from checking"],
+      [8, 106, "deposit", 12500, "2024-01-10", "Client payment"],
+      [9, 106, "withdrawal", 4300, "2024-01-12", "Supplier invoice"],
+      [10, 107, "deposit", 300, "2024-01-12", "Cash deposit"],
+      [11, 107, "withdrawal", 150, "2024-01-14", "Groceries"],
+      [12, 108, "deposit", 2000, "2024-01-15", "Dividend"],
+      [13, 109, "withdrawal", 750, "2024-01-16", "Rent"],
+      [14, 110, "deposit", 900, "2024-01-17", "Salary"],
+      [15, 110, "withdrawal", 260, "2024-01-18", "Utilities"],
+      [16, 111, "deposit", 8000, "2024-01-19", "Client payment"],
+      [17, 111, "fee", 25, "2024-01-20", "Wire transfer fee"],
+      [18, 112, "deposit", 1000, "2024-01-21", "Monthly savings"],
+      [19, 101, "withdrawal", 89.99, "2024-01-22", "Online purchase"],
+      [20, 103, "deposit", 450, "2024-01-23", "Refund"],
+    ],
+    loans: [
+      [1, 1, 250000, 4.25, "2018-06-01", 360, "active"],
+      [2, 3, 18000, 6.1, "2021-03-15", 60, "active"],
+      [3, 4, 75000, 5.5, "2019-01-10", 120, "active"],
+      [4, 6, 12000, 7, "2012-05-05", 48, "paid"],
+      [5, 8, 30000, 8.25, "2020-08-20", 72, "defaulted"],
+    ],
+  };
+  const examples = [
+    ["All customers", "SELECT * FROM customers;"],
+    ["Total balance per customer", `SELECT c.first_name, c.last_name, SUM(a.balance) AS total_balance
+FROM customers c
+JOIN accounts a ON a.customer_id = c.customer_id
+GROUP BY c.customer_id
+ORDER BY total_balance DESC;`],
+    ["Accounts per branch", `SELECT b.name AS branch, COUNT(a.account_id) AS accounts
+FROM branches b
+JOIN customers c ON c.branch_id = b.branch_id
+JOIN accounts a ON a.customer_id = c.customer_id
+GROUP BY b.branch_id;`],
+    ["Recent withdrawals", `SELECT * FROM transactions
+WHERE tx_type = 'withdrawal'
+ORDER BY tx_date DESC;`],
+    ["Active loans", "SELECT * FROM loans WHERE status = 'active';"],
+  ];
+
+  const workbench = document.getElementById("workbench");
+  const roleSelect = document.getElementById("role");
+  const roleBadge = document.getElementById("role-badge");
+  const sqlBox = document.getElementById("sql");
+  const statusBox = document.getElementById("status");
+  const resultsBox = document.getElementById("results");
+  const runButton = document.getElementById("run");
+  const opSelect = document.getElementById("b-op");
+  const tableSelect = document.getElementById("b-table");
+  const columnsBox = document.getElementById("b-columns");
+  let db;
+  let tables = [];
+
+  function makeDatabase() {
+    const database = new SQL.Database();
+    database.run(schemaSql);
+    for (const [table, rows] of Object.entries(seedRows)) {
+      const placeholders = rows[0].map(() => "?").join(", ");
+      const statement = database.prepare(`INSERT INTO ${table} VALUES (${placeholders})`);
+      try {
+        rows.forEach((row) => statement.run(row));
+      } finally {
+        statement.free();
+      }
+    }
+    return database;
+  }
+
+  function showStatus(message, kind) {
+    statusBox.hidden = false;
+    statusBox.className = "alert alert-" + kind;
+    statusBox.textContent = message;
+  }
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function valueForDisplay(value) {
+    if (value instanceof Uint8Array) {
+      return "x'" + Array.from(value, (byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase() + "'";
+    }
+    if (typeof value === "number" && !Number.isFinite(value)) return String(value);
+    return value;
+  }
+
+  function renderResults(columns, rows) {
+    resultsBox.replaceChildren();
+    if (!columns.length) return;
+    const table = el("table");
+    const headRow = el("tr");
+    columns.forEach((column) => headRow.appendChild(el("th", column)));
+    table.appendChild(el("thead")).appendChild(headRow);
+    const tbody = table.appendChild(el("tbody"));
+    rows.forEach((row) => {
+      const tr = el("tr");
+      row.forEach((value) => {
+        tr.appendChild(value === null ? el("td", "NULL", "null") : el("td", String(valueForDisplay(value))));
+      });
+      tbody.appendChild(tr);
+    });
+    resultsBox.appendChild(table);
+  }
+
+  function loadSchema() {
+    const schema = db.exec(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid"
+    );
+    tables = schema[0].values.map(([name]) => {
+      const escaped = name.replace(/"/g, '""');
+      const info = db.exec(`PRAGMA table_info("${escaped}")`);
+      return {
+        name,
+        columns: info[0].values.map((column) => ({
+          name: column[1],
+          type: column[2],
+          primary_key: Boolean(column[5]),
+        })),
+      };
+    });
+    const box = document.getElementById("schema");
+    box.replaceChildren();
+    tables.forEach((table) => {
+      const details = el("details");
+      details.appendChild(el("summary", table.name));
+      const list = el("ul");
+      table.columns.forEach((column) => {
+        const item = el("li");
+        item.appendChild(el("span", column.name, column.primary_key ? "pk" : ""));
+        item.appendChild(el("span", " " + (column.type || ""), "muted"));
+        list.appendChild(item);
+      });
+      details.appendChild(list);
+      box.appendChild(details);
+    });
+    const previous = tableSelect.value;
+    tableSelect.replaceChildren();
+    tables.forEach((table) => tableSelect.appendChild(new Option(table.name, table.name)));
+    if (previous) tableSelect.value = previous;
+    renderBuilderColumns();
+  }
+
+  function currentTable() {
+    return tables.find((table) => table.name === tableSelect.value);
+  }
+
+  function renderBuilderColumns() {
+    const operation = opSelect.value;
+    const table = currentTable();
+    columnsBox.replaceChildren();
+    document.getElementById("b-where-wrap").hidden = operation === "INSERT";
+    document.getElementById("b-order-wrap").hidden = operation !== "SELECT";
+    document.getElementById("b-limit-wrap").hidden = operation !== "SELECT";
+    if (!table || operation === "DELETE") return;
+    columnsBox.appendChild(el(
+      "p",
+      operation === "SELECT"
+        ? "Columns (none selected = all):"
+        : operation === "INSERT"
+          ? "Values to insert (leave empty to skip a column; type NULL for null):"
+          : "New values (only filled-in columns are updated; type NULL for null):",
+      "muted"
+    ));
+    table.columns.forEach((column) => {
+      const label = el("label", null, "builder-col");
+      if (operation === "SELECT") {
+        const checkbox = el("input");
+        checkbox.type = "checkbox";
+        checkbox.value = column.name;
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(" " + column.name));
+      } else {
+        label.appendChild(document.createTextNode(column.name + " "));
+        const input = el("input");
+        input.dataset.column = column.name;
+        input.placeholder = column.type || "";
+        label.appendChild(input);
+      }
+      columnsBox.appendChild(label);
+    });
+  }
+
+  function quoteIdent(name) {
+    return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : '"' + name.replace(/"/g, '""') + '"';
+  }
+
+  function literal(value) {
+    const trimmed = value.trim();
+    if (/^null$/i.test(trimmed)) return "NULL";
+    if (/^-?\d+(\.\d+)?$/.test(trimmed)) return trimmed;
+    return "'" + trimmed.replace(/'/g, "''") + "'";
+  }
+
+  function generateSql() {
+    const operation = opSelect.value;
+    const table = currentTable();
+    if (!table) return;
+    const where = document.getElementById("b-where").value.trim();
+    const order = document.getElementById("b-order").value.trim();
+    const limit = document.getElementById("b-limit").value.trim();
+    const tableName = quoteIdent(table.name);
+    let sql = "";
+    if (operation === "SELECT") {
+      const selected = [...columnsBox.querySelectorAll("input:checked")].map((checkbox) => quoteIdent(checkbox.value));
+      sql = "SELECT " + (selected.length ? selected.join(", ") : "*") + "\nFROM " + tableName;
+      if (where) sql += "\nWHERE " + where;
+      if (order) sql += "\nORDER BY " + order;
+      if (limit) sql += "\nLIMIT " + parseInt(limit, 10);
+    } else {
+      const filled = [...columnsBox.querySelectorAll("input[data-column]")]
+        .filter((input) => input.value.trim() !== "");
+      if (operation === "INSERT") {
+        if (!filled.length) return showStatus("Fill in at least one value to insert.", "error");
+        sql = "INSERT INTO " + tableName + " (" +
+          filled.map((input) => quoteIdent(input.dataset.column)).join(", ") +
+          ")\nVALUES (" + filled.map((input) => literal(input.value)).join(", ") + ")";
+      } else if (operation === "UPDATE") {
+        if (!filled.length) return showStatus("Fill in at least one column to update.", "error");
+        sql = "UPDATE " + tableName + "\nSET " +
+          filled.map((input) => quoteIdent(input.dataset.column) + " = " + literal(input.value)).join(", ");
+        if (where) sql += "\nWHERE " + where;
+      } else if (operation === "DELETE") {
+        sql = "DELETE FROM " + tableName;
+        if (where) sql += "\nWHERE " + where;
+      }
+      if (!where && operation !== "INSERT") {
+        showStatus("Warning: no WHERE clause – this will affect every row in " + table.name + ".", "warning");
+      } else {
+        statusBox.hidden = true;
+      }
+    }
+    sqlBox.value = sql + ";";
+    sqlBox.focus();
+  }
+
+  function runSql() {
+    let operation;
+    try {
+      operation = QueryPolicy.validate(sqlBox.value, roleSelect.value);
+    } catch (error) {
+      resultsBox.replaceChildren();
+      return showStatus(error.message, "error");
+    }
+    let statement;
+    try {
+      statement = db.prepare(sqlBox.value);
+      const columns = statement.getColumnNames();
+      const rows = [];
+      let truncated = false;
+      while (statement.step()) {
+        if (rows.length < MAX_ROWS) rows.push(statement.get().map(valueForDisplay));
+        else truncated = true;
+      }
+      const changes = db.getRowsModified();
+      if (columns.length) {
+        renderResults(columns, rows);
+        showStatus(
+          rows.length + " row(s) returned" + (truncated ? ` (limited to the first ${MAX_ROWS})` : ""),
+          "success"
+        );
+      } else {
+        resultsBox.replaceChildren();
+        showStatus(changes + " row(s) affected", "success");
+      }
+      if (operation === "INSERT" || operation === "UPDATE" || operation === "DELETE") loadSchema();
+    } catch (error) {
+      resultsBox.replaceChildren();
+      showStatus(error.message, "error");
+    } finally {
+      if (statement) statement.free();
+    }
+  }
+
+  function setRole() {
+    const isAdmin = roleSelect.value === "admin";
+    workbench.dataset.isAdmin = String(isAdmin);
+    roleBadge.textContent = isAdmin ? "ADMIN" : "USER";
+    roleBadge.className = "badge badge-" + (isAdmin ? "admin" : "user");
+    document.getElementById("admin-tools").hidden = !isAdmin;
+    document.getElementById("role-hint").textContent = isAdmin
+      ? "Admin demo role: SELECT, INSERT, UPDATE and DELETE are enabled."
+      : "Regular users can build and run SELECT queries only.";
+    const previous = opSelect.value;
+    opSelect.replaceChildren(new Option("SELECT", "SELECT"));
+    if (isAdmin) {
+      ["INSERT", "UPDATE", "DELETE"].forEach((operation) =>
+        opSelect.appendChild(new Option(operation, operation))
+      );
+    }
+    if (isAdmin && previous !== "SELECT") opSelect.value = previous;
+    else opSelect.value = "SELECT";
+    renderBuilderColumns();
+  }
+
+  examples.forEach(([title, sql]) => {
+    const item = el("li");
+    const button = el("button", title, "link");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      sqlBox.value = sql;
+      sqlBox.focus();
+    });
+    item.appendChild(button);
+    document.getElementById("examples").appendChild(item);
+  });
+
+  runButton.addEventListener("click", runSql);
+  document.getElementById("clear").addEventListener("click", () => {
+    sqlBox.value = "";
+    resultsBox.replaceChildren();
+    statusBox.hidden = true;
+  });
+  sqlBox.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      runSql();
+    }
+  });
+  roleSelect.addEventListener("change", setRole);
+  opSelect.addEventListener("change", renderBuilderColumns);
+  tableSelect.addEventListener("change", renderBuilderColumns);
+  document.getElementById("b-generate").addEventListener("click", generateSql);
+  document.getElementById("reset-db").addEventListener("click", () => {
+    if (!confirm("Restore the database to the original mock data? All changes will be lost.")) return;
+    if (db) db.close();
+    db = makeDatabase();
+    loadSchema();
+    resultsBox.replaceChildren();
+    showStatus("Database restored to the original mock data.", "success");
+  });
+
+  setRole();
+  initSqlJs({
+    locateFile: (file) => "./vendor/sql.js/" + file,
+  }).then((SQL) => {
+    window.SQL = SQL;
+    db = makeDatabase();
+    loadSchema();
+    runButton.disabled = false;
+    showStatus("Ready. SQLite is running in your browser.", "success");
+  }).catch((error) => {
+    showStatus("Could not load browser SQLite: " + error.message, "error");
+  });
+})();

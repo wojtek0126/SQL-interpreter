@@ -1,0 +1,13 @@
+{
+  "name": "sql-interpreter",
+  "version": "1.0.0",
+  "description": "Static browser-only SQL workbench for GitHub Pages",
+  "private": true,
+  "main": "site/app.js",
+  "scripts": {
+    "test": "node --test tests/static-policy.test.cjs"
+  },
+  "dependencies": {
+    "sql.js": "1.17.0"
+  }
+}

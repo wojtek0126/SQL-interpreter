@@ -1,2 +1,64 @@
 # SQL-interpreter for banking
-Create SQL commands 
+
+## Bank SQL Workbench
+
+A static, browser-only SQL learning demo for a mock banking database. It runs
+SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
+server, database service, account, or external runtime CDN is needed.
+
+## Features
+
+- Five related, pre-filled tables: `branches`, `customers`, `accounts`,
+  `transactions`, and `loans`
+- SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
+  query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
+- Schema browser and admin demo reset button
+- A role switch that gives the regular-user demo `SELECT` access and the
+  admin demo `SELECT`, `INSERT`, `UPDATE`, and `DELETE` access
+
+The database is created in memory in the visitor's browser. Changes are local
+to that tab and are discarded when the page is reloaded.
+
+## Run locally
+
+Open `site/index.html` from a local static web server. The SQLite WebAssembly
+runtime is bundled in `site/vendor/sql.js/`, so the demo makes no external
+network requests. For example:
+
+```bash
+python -m http.server 8000 --directory site
+```
+
+Then open <http://127.0.0.1:8000>.
+
+## Deploy to GitHub Pages
+
+The workflow at `.github/workflows/pages.yml` publishes the `site/` directory
+to GitHub Pages on pushes to `main` and on manual workflow dispatch.
+
+1. In the repository's **Settings → Pages**, set the build and deployment
+   source to **GitHub Actions**.
+2. Push the site and workflow to `main`, or run **Deploy static demo to GitHub
+   Pages** from the Actions tab.
+3. Open the Pages URL shown in the completed workflow.
+
+## Demo role limitations
+
+This is deliberately a client-only learning demo, not an authenticated or
+secure database application. The role switch and SQL checks run in JavaScript;
+visitors can change them using browser developer tools. Never use it to protect
+real data. It permits only a single `SELECT`/`INSERT`/`UPDATE`/`DELETE`
+statement (according to the selected demo role), caps displayed output at 500
+rows, and disables schema changes and other command types.
+
+## Tests
+
+The SQL role and single-statement policy has focused Node.js tests:
+
+```bash
+npm ci
+npm test
+```
+
+The `sql.js` WebAssembly runtime is vendored under its MIT license in
+`site/vendor/sql.js/`.
