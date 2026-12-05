@@ -1,60 +1,62 @@
-# SQL-interpreter
-Create SQL commands
+# Bank SQL Workbench
 
-## Bank SQL Workbench (web app)
+A static, browser-only SQL learning demo for a mock banking database. It runs
+SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
+server, database service, account, or external runtime CDN is needed.
 
-A small Flask web application for writing and running SQL commands against a
-mock **banking** relational database (SQLite, in memory).
+## Features
 
-The database contains five related tables: `branches`, `customers`,
-`accounts`, `transactions` and `loans`, pre-filled with sample data.
+- Five related, pre-filled tables: `branches`, `customers`, `accounts`,
+  `transactions`, and `loans`
+- SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
+  query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
+- Schema browser and admin demo reset button
+- A role switch that gives the regular-user demo `SELECT` access and the
+  admin demo `SELECT`, `INSERT`, `UPDATE`, and `DELETE` access
 
-### Features
+The database is created in memory in the visitor's browser. Changes are local
+to that tab and are discarded when the page is reloaded.
 
-- SQL editor with result table (Ctrl+Enter to run) and ready-made example queries
-- Query builder that generates `SELECT` (and, for admins, `INSERT` / `UPDATE` / `DELETE`) commands
-- Schema browser listing tables and columns
-- Two user roles:
+## Run locally
 
-  | Role    | Read (`SELECT`) | Add (`INSERT`) | Edit (`UPDATE`) | Delete (`DELETE`) | Reset database |
-  |---------|:---:|:---:|:---:|:---:|:---:|
-  | `user`  | ✅ | ❌ | ❌ | ❌ | ❌ |
-  | `admin` | ✅ | ✅ | ✅ | ✅ | ✅ |
-
-  Permissions are enforced inside SQLite with an authorizer callback, so a
-  regular user cannot modify data no matter which SQL they type. Schema
-  changes (`CREATE`/`DROP`/`ALTER`), `PRAGMA`, `ATTACH` and transaction
-  control are disabled for everyone to keep the mock database intact.
-  Only one statement can be run at a time, results are limited to 500 rows
-  and queries are stopped after 2 seconds.
-
-### Running
+Open `site/index.html` from a local static web server. The SQLite WebAssembly
+runtime is bundled in `site/vendor/sql.js/`, so the demo makes no external
+network requests. For example:
 
 ```bash
-pip install -r requirements.txt
-python app.py
+python -m http.server 8000 --directory site
 ```
 
-Open <http://127.0.0.1:5000> and sign in with one of the demo accounts:
+Then open <http://127.0.0.1:8000>.
 
-| Username | Password   | Role  |
-|----------|------------|-------|
-| `user`   | `user123`  | regular user (read-only) |
-| `admin`  | `admin123` | admin (add, edit, delete) |
+## Deploy to GitHub Pages
 
-Configuration via environment variables:
+The workflow at `.github/workflows/pages.yml` publishes the `site/` directory
+to GitHub Pages on pushes to `main` and on manual workflow dispatch.
 
-- `BANKAPP_SECRET_KEY` – Flask session secret (random per start if unset)
-- `BANKAPP_ADMIN_USERNAME`, `BANKAPP_ADMIN_PASSWORD` – admin credentials
-- `BANKAPP_USER_USERNAME`, `BANKAPP_USER_PASSWORD` – regular user credentials
-- `BANKAPP_HOST`, `BANKAPP_PORT` – bind address (default `127.0.0.1:5000`)
+1. In the repository's **Settings → Pages**, set the build and deployment
+   source to **GitHub Actions**.
+2. Push the site and workflow to `main`, or run **Deploy static demo to GitHub
+   Pages** from the Actions tab.
+3. Open the Pages URL shown in the completed workflow.
 
-The data lives in memory: it is shared by all signed-in users and restored to
-the original sample data when the server restarts or an admin clicks
-**Reset database**.
+## Demo role limitations
 
-### Tests
+This is deliberately a client-only learning demo, not an authenticated or
+secure database application. The role switch and SQL checks run in JavaScript;
+visitors can change them using browser developer tools. Never use it to protect
+real data. It permits only a single `SELECT`/`INSERT`/`UPDATE`/`DELETE`
+statement (according to the selected demo role), caps displayed output at 500
+rows, and disables schema changes and other command types.
+
+## Tests
+
+The SQL role and single-statement policy has focused Node.js tests:
 
 ```bash
-python -m pytest
+npm ci
+npm test
 ```
+
+The `sql.js` WebAssembly runtime is vendored under its MIT license in
+`site/vendor/sql.js/`.

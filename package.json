@@ -1,21 +1,12 @@
 {
   "name": "sql-interpreter",
   "version": "1.0.0",
-  "description": "Create SQL commands",
-  "main": "index.js",
-  "directories": {
-    "test": "tests"
-  },
+  "description": "Static browser-only SQL workbench for GitHub Pages",
+  "private": true,
+  "main": "site/app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/static-policy.test.cjs"
   },
-  "repository": {
-    "type": "git",
-    "url": "http://localhost:26831/wojtek0126/SQL-interpreter"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "sql.js": "1.17.0"
   }

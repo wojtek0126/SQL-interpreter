@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice SQL with a mock banking database in your browser.">
+  <title>Bank SQL Workbench</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>🏦 Bank SQL Workbench</h1>
+    <div class="user-info">
+      <label for="role">Demo role</label>
+      <select id="role" aria-label="Demo role">
+        <option value="user">Regular user (read-only)</option>
+        <option value="admin">Admin (can edit data)</option>
+      </select>
+      <span class="badge badge-user" id="role-badge">USER</span>
+    </div>
+  </header>
+  <main>
+    <p class="notice"><strong>Browser-only demo:</strong> your data stays in this browser and resets when you reload. The role switch is for learning only—not real authentication or security.</p>
+    <div class="layout" id="workbench" data-is-admin="false">
+      <aside class="card sidebar">
+        <h2>Schema</h2>
+        <div id="schema">Loading SQLite…</div>
+        <h2>Example queries</h2>
+        <ul class="examples" id="examples"></ul>
+        <section id="admin-tools" hidden>
+          <h2>Admin</h2>
+          <button type="button" id="reset-db" class="btn btn-danger">Reset database</button>
+        </section>
+      </aside>
+
+      <section class="content">
+        <div class="card">
+          <h2>Query builder</h2>
+          <p class="muted" id="role-hint">Regular users can build and run SELECT queries only.</p>
+          <div class="builder-row">
+            <label>Command
+              <select id="b-op">
+                <option value="SELECT">SELECT</option>
+              </select>
+            </label>
+            <label>Table <select id="b-table"></select></label>
+          </div>
+          <div id="b-columns" class="builder-columns"></div>
+          <div class="builder-row">
+            <label id="b-where-wrap">WHERE <input id="b-where" placeholder="e.g. balance > 1000"></label>
+            <label id="b-order-wrap">ORDER BY <input id="b-order" placeholder="e.g. balance DESC"></label>
+            <label id="b-limit-wrap">LIMIT <input id="b-limit" type="number" min="1" placeholder="e.g. 10"></label>
+          </div>
+          <button type="button" id="b-generate" class="btn btn-secondary">Generate SQL</button>
+        </div>
+
+        <div class="card">
+          <h2>SQL editor</h2>
+          <textarea id="sql" rows="7" spellcheck="false" placeholder="SELECT * FROM accounts;"></textarea>
+          <div class="actions">
+            <button type="button" id="run" class="btn" disabled>Run (Ctrl+Enter)</button>
+            <button type="button" id="clear" class="btn btn-secondary">Clear</button>
+          </div>
+          <div id="status" class="alert" hidden></div>
+          <div id="results" class="results"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="./vendor/sql.js/sql-wasm.js"></script>
+  <script src="./query-policy.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
