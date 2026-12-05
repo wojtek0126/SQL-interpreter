@@ -1,4 +1,6 @@
-# Bank SQL Workbench
+# SQL-interpreter for banking
+
+## Bank SQL Workbench
 
 A static, browser-only SQL learning demo for a mock banking database. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
