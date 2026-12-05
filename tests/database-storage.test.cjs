@@ -1,0 +1,51 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const initSqlJs = require("sql.js");
+const { clear, load, save } = require("../site/database-storage.js");
+
+function createStorage() {
+  const values = new Map();
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  };
+}
+
+test("saved database bytes are restored from browser storage", () => {
+  const storage = createStorage();
+  const bytes = Uint8Array.from([0, 1, 2, 128, 255]);
+  save({ export: () => bytes }, storage);
+
+  const restored = load({ Database: class { constructor(value) { this.bytes = value; } } }, storage, () => {
+    assert.fail("should restore the saved database");
+  });
+  assert.deepEqual(restored.bytes, bytes);
+});
+
+test("missing saved data creates the seeded database", () => {
+  const seededDatabase = {};
+  assert.equal(load({}, createStorage(), () => seededDatabase), seededDatabase);
+});
+
+test("clearing saved data makes the next load start from the seed", () => {
+  const storage = createStorage();
+  save({ export: () => Uint8Array.from([1, 2, 3]) }, storage);
+  clear(storage);
+
+  const seededDatabase = {};
+  assert.equal(load({}, storage, () => seededDatabase), seededDatabase);
+});
+
+test("SQLite data survives a save and reload", async () => {
+  const SQL = await initSqlJs();
+  const storage = createStorage();
+  const original = new SQL.Database();
+  original.run("CREATE TABLE notes (note TEXT); INSERT INTO notes VALUES ('saved');");
+  save(original, storage);
+
+  const restored = load(SQL, storage, () => assert.fail("should restore the saved database"));
+  assert.deepEqual(restored.exec("SELECT note FROM notes")[0].values, [["saved"]]);
+  original.close();
+  restored.close();
+});

@@ -5,7 +5,7 @@
   "private": true,
   "main": "site/app.js",
   "scripts": {
-    "test": "node --test tests/static-policy.test.cjs"
+    "test": "node --test tests/*.test.cjs"
   },
   "dependencies": {
     "sql.js": "1.17.0"
