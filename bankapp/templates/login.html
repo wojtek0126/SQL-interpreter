@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Bank SQL Workbench{% endblock %}
+{% block content %}
+<section class="card login-card">
+  <h2>Sign in</h2>
+  {% with messages = get_flashed_messages() %}
+    {% for message in messages %}<p class="alert alert-error">{{ message }}</p>{% endfor %}
+  {% endwith %}
+  <form method="post" action="{{ url_for('login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username <input name="username" autocomplete="username" required autofocus></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" class="btn">Sign in</button>
+  </form>
+  <div class="hint">
+    <p><strong>Demo accounts</strong></p>
+    <ul>
+      <li><code>user</code> / <code>user123</code> – regular user (read-only: <code>SELECT</code>)</li>
+      <li><code>admin</code> / <code>admin123</code> – admin (can add, edit and delete)</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
