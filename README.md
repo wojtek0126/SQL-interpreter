@@ -16,8 +16,10 @@ server, database service, account, or external runtime CDN is needed.
 - A role switch that gives the regular-user demo `SELECT` access and the
   admin demo `SELECT`, `INSERT`, `UPDATE`, and `DELETE` access
 
-The database is created in memory in the visitor's browser. Changes are local
-to that tab and are discarded when the page is reloaded.
+The database is created in the visitor's browser. Changes are saved in that
+browser's local storage and remain across page reloads and browser restarts on
+the same device. The admin reset button restores the sample data and removes
+the saved copy.
 
 ## Run locally
 
@@ -47,9 +49,10 @@ to GitHub Pages on pushes to `main` and on manual workflow dispatch.
 This is deliberately a client-only learning demo, not an authenticated or
 secure database application. The role switch and SQL checks run in JavaScript;
 visitors can change them using browser developer tools. Never use it to protect
-real data. It permits only a single `SELECT`/`INSERT`/`UPDATE`/`DELETE`
-statement (according to the selected demo role), caps displayed output at 500
-rows, and disables schema changes and other command types.
+real data. Saved data stays in local browser storage and is not sent to a
+server. It permits only a single `SELECT`/`INSERT`/`UPDATE`/`DELETE` statement
+(according to the selected demo role), caps displayed output at 500 rows, and
+disables schema changes and other command types.
 
 ## Tests
 

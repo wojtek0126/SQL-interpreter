@@ -336,6 +336,20 @@ ORDER BY tx_date DESC;`],
         resultsBox.replaceChildren();
         showStatus(changes + " row(s) affected", "success");
       }
+      if (operation === "INSERT" || operation === "UPDATE" || operation === "DELETE") {
+        const resultMessage = columns.length
+          ? rows.length + " row(s) returned" + (truncated ? ` (limited to the first ${MAX_ROWS})` : "")
+          : changes + " row(s) affected";
+        try {
+          DatabaseStorage.save(db, window.localStorage);
+          showStatus(resultMessage + "; changes saved on this browser.", "success");
+        } catch (error) {
+          showStatus(
+            resultMessage + ", but could not save the changes in this browser: " + error.message,
+            "error"
+          );
+        }
+      }
       if (operation === "INSERT" || operation === "UPDATE" || operation === "DELETE") loadSchema();
     } catch (error) {
       resultsBox.replaceChildren();
@@ -400,7 +414,15 @@ ORDER BY tx_date DESC;`],
     db = makeDatabase();
     loadSchema();
     resultsBox.replaceChildren();
-    showStatus("Database restored to the original mock data.", "success");
+    try {
+      DatabaseStorage.clear(window.localStorage);
+      showStatus("Database restored to the original mock data.", "success");
+    } catch (error) {
+      showStatus(
+        "Database reset for this page, but could not clear the saved data: " + error.message,
+        "error"
+      );
+    }
   });
 
   setRole();
@@ -408,11 +430,11 @@ ORDER BY tx_date DESC;`],
     locateFile: (file) => "./vendor/sql.js/" + file,
   }).then((SQL) => {
     window.SQL = SQL;
-    db = makeDatabase();
+    db = DatabaseStorage.load(SQL, window.localStorage, makeDatabase);
     loadSchema();
     runButton.disabled = false;
-    showStatus("Ready. SQLite is running in your browser.", "success");
+    showStatus("Ready. SQLite is running in your browser; edits are saved on this device.", "success");
   }).catch((error) => {
-    showStatus("Could not load browser SQLite: " + error.message, "error");
+    showStatus("Could not load browser SQLite or restore saved data: " + error.message, "error");
   });
 })();
