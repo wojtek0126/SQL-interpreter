@@ -5,8 +5,14 @@
 })(typeof globalThis === "object" ? globalThis : this, function () {
   "use strict";
 
+  const additionalServices = [
+    ["SERVICE-005", "Demo casket", 80000, "USD", 1],
+    ["SERVICE-006", "Demo grave stone", 60000, "USD", 1],
+    ["SERVICE-007", "Demo grave digging", 45000, "USD", 1],
+  ];
   const schemaSql = `
     PRAGMA foreign_keys = ON;
+    PRAGMA user_version = 1;
     CREATE TABLE funeral_homes (
       home_id INTEGER PRIMARY KEY,
       home_reference TEXT NOT NULL UNIQUE,
@@ -85,12 +91,16 @@
       [2, "SERVICE-002", "Demo ceremony", 50000, "USD", 1],
       [3, "SERVICE-003", "Demo optional service", 20000, "USD", 1],
       [4, "SERVICE-004", "Demo retired service", 10000, "USD", 0],
+      ...additionalServices.map((row, index) => [index + 5, ...row]),
     ],
     case_services: [
       [1, 1, 1, "Demo arrangements", 1, 100000, "USD", "planned", "2025-06-10T10:00:00Z"],
       [2, 1, 2, "Demo ceremony", 1, 50000, "USD", "planned", "2025-06-11T10:00:00Z"],
       [3, 1, 3, "Demo optional service", 1, 20000, "USD", "cancelled", null],
       [4, 3, 1, "Demo arrangements", 1, 120000, "USD", "completed", "2025-05-10T10:00:00Z"],
+      [5, 1, 5, "Demo casket", 1, 70000, "USD", "planned", null],
+      [6, 1, 6, "Demo grave stone", 1, 60000, "USD", "planned", null],
+      [7, 3, 7, "Demo grave digging", 1, 45000, "USD", "completed", null],
     ],
     payments: [
       [1, "PAY-001", 1, 50000, "USD", "paid", "2025-06-01T10:00:00Z"],
@@ -99,6 +109,27 @@
       [4, "PAY-004", 3, 120000, "USD", "refunded", "2025-05-11T10:00:00Z"],
     ],
   };
+  function migrate(database) {
+    if (database.exec("PRAGMA user_version")[0].values[0][0] !== 0) return false;
+    database.run("BEGIN");
+    try {
+      const statement = database.prepare(`INSERT INTO services
+        (service_reference, service_name, price_cents, currency, active)
+        SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS
+          (SELECT 1 FROM services WHERE service_reference = ?)`);
+      try {
+        additionalServices.forEach((row) => statement.run([...row, row[0]]));
+      } finally {
+        statement.free();
+      }
+      database.run("PRAGMA user_version = 1");
+      database.run("COMMIT");
+      return true;
+    } catch (error) {
+      database.run("ROLLBACK");
+      throw error;
+    }
+  }
   const examples = [
     ["Open cases", `SELECT c.case_reference, h.home_name, cl.display_name AS client,
        d.display_name AS deceased_person, c.status
@@ -130,6 +161,15 @@ FROM case_services cs JOIN cases c ON c.case_id = cs.case_id
 JOIN services s ON s.service_id = cs.service_id
 WHERE cs.unit_price_cents <> s.price_cents OR cs.currency <> s.currency
 ORDER BY cs.case_service_id;`],
+    ["Caskets, grave stones and grave digging", `SELECT service_reference, service_name, price_cents, currency, active
+FROM services WHERE service_reference IN ('SERVICE-005', 'SERVICE-006', 'SERVICE-007')
+ORDER BY service_reference;`],
+    ["Selected burial items and services", `SELECT c.case_reference, cs.service_name_snapshot,
+       cs.quantity, cs.unit_price_cents, cs.currency, cs.status
+FROM case_services cs JOIN cases c ON c.case_id = cs.case_id
+JOIN services s ON s.service_id = cs.service_id
+WHERE s.service_reference IN ('SERVICE-005', 'SERVICE-006', 'SERVICE-007')
+ORDER BY cs.case_service_id;`],
   ];
   const joins = [
     ["INNER JOIN", "List cases with their arranging clients.",
@@ -141,5 +181,5 @@ ORDER BY cs.case_service_id;`],
     ["FULL OUTER JOIN", "Keep cases and service selections; only planned selections match.",
       "SELECT c.case_reference, cs.service_name_snapshot, cs.status\nFROM cases c FULL OUTER JOIN case_services cs ON cs.case_id = c.case_id AND cs.status = 'planned';"],
   ];
-  return { schemaSql, seedRows, examples, joins };
+  return { schemaSql, seedRows, examples, joins, migrate };
 });

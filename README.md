@@ -72,6 +72,11 @@ unit price and currency. Prices and payments use integer minor units and explici
 currencies. Unique references, foreign keys, checks and indexes illustrate
 relational integrity.
 
+The catalog includes fictional caskets, grave stones and grave digging, with
+sample case selections and queries. Existing Funeral Home saves gain these
+catalog entries once when opened; an existing entry with the same reference is
+preserved. Existing cases are not changed. Resetting restores all sample data.
+
 Examples show open cases, clients without cases, cases without non-cancelled
 services, planned services with scheduled times, service totals, paid amounts
 and historical prices. Open and planned refer to stored statuses, not current

@@ -188,13 +188,14 @@ ORDER BY tx_date DESC;`],
     );
     try {
       database.run("PRAGMA foreign_keys = ON");
-      const migrated = selectedMode === "hotelWarehouse" && HotelWarehouseDataset.migrate(database);
+      let migrated = selectedMode === "hotelWarehouse" && HotelWarehouseDataset.migrate(database);
       const names = database.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")[0];
       const expected = Object.keys(datasets[selectedMode].seedRows);
       if (!names || names.values.length !== expected.length ||
           !expected.every((name) => names.values.some(([saved]) => saved === name))) {
         throw new Error("Saved database does not match this workbench's schema.");
       }
+      if (selectedMode === "funeral") migrated = FuneralDataset.migrate(database);
       if (migrated) {
         try {
           DatabaseStorage.save(database, window.localStorage, storageKeys[selectedMode]);
