@@ -131,12 +131,14 @@ ORDER BY tx_date DESC;`],
     ecommerce: "ecommerce-sql-workbench-db-v1",
     gambling: "gambling-sql-workbench-db-v1",
     hospital: "hospital-sql-workbench-db-v1",
+    gym: "gym-sql-workbench-db-v1",
   };
   const datasets = {
     bank: { schemaSql, seedRows, examples },
     ecommerce: EcommerceDataset,
     gambling: GamblingDataset,
     hospital: HospitalDataset,
+    gym: GymDataset,
   };
   let mode = "bank";
   let db;
@@ -481,11 +483,13 @@ ORDER BY tx_date DESC;`],
     const commerce = mode === "ecommerce";
     const gambling = mode === "gambling";
     const hospital = mode === "hospital";
+    const gym = mode === "gym";
     const settings = {
       bank: ["Bank SQL Workbench", "accounts", "balance", "banking"],
       ecommerce: ["E-commerce SQL Workbench", "orders", "price_cents", "e-commerce"],
       gambling: ["Online Gambling SQL Workbench", "bets", "stake_cents", "online gambling"],
       hospital: ["Hospital SQL Workbench", "patients", "patient_id", "hospital"],
+      gym: ["Gym SQL Workbench", "members", "member_id", "gym"],
     };
     const [title, sampleTable, sampleColumn, label] = settings[mode];
     document.getElementById("workbench-title").textContent = title;
@@ -493,8 +497,9 @@ ORDER BY tx_date DESC;`],
     document.getElementById("commerce-principles").hidden = !commerce;
     document.getElementById("gambling-principles").hidden = !gambling;
     document.getElementById("hospital-principles").hidden = !hospital;
+    document.getElementById("gym-principles").hidden = !gym;
     sqlBox.placeholder = `SELECT * FROM ${sampleTable};`;
-    document.getElementById("b-where").placeholder = `e.g. ${sampleColumn} > ${hospital ? 1 : 1000}`;
+    document.getElementById("b-where").placeholder = `e.g. ${sampleColumn} > ${hospital || gym ? 1 : 1000}`;
     document.getElementById("b-order").placeholder = `e.g. ${sampleColumn} DESC`;
     const examplesBox = document.getElementById("examples");
     examplesBox.replaceChildren();
@@ -519,7 +524,9 @@ ORDER BY tx_date DESC;`],
         ? "aggregate order lines and payments separately before reconciling totals"
         : gambling
           ? "aggregate wallet entries before reconciling settlements"
-          : "aggregate diagnoses and medication orders separately when counting encounters";
+          : hospital
+            ? "aggregate diagnoses and medication orders separately when counting encounters"
+            : "aggregate bookings and payments separately when reporting memberships";
       joinGuide.appendChild(el("p", `Try these joins with the ${label} dataset. One-to-many joins can multiply rows: ${guidance}.`));
       datasets[mode].joins.forEach(([label, description, sql]) => {
         const details = el("details");

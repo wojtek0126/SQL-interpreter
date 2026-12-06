@@ -1,15 +1,15 @@
 # SQL Interpreter
 
-## Bank, E-commerce, Online Gambling and Hospital SQL Workbenches
+## Bank, E-commerce, Online Gambling, Hospital and Gym SQL Workbenches
 
 A static, browser-only SQL learning demo with mock banking, e-commerce and
-online gambling and hospital databases. It runs
+online gambling, hospital and gym databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
 ## Features
 
-- A **Workbench** selector switches between all four modes without
+- A **Workbench** selector switches between all five modes without
   sharing data. Bank retains its five pre-filled tables: `branches`, `customers`,
   `accounts`, `transactions`, and `loans`
 - E-commerce has eight pre-filled tables: `customers`, `categories`, `products`,
@@ -19,6 +19,8 @@ server, database service, account, or external runtime CDN is needed.
 - Hospital has eight pre-filled tables: `departments`, `providers`, `patients`,
   `appointments`, `encounters`, `diagnosis_codes`, `encounter_diagnoses`, and
   `medication_orders`
+- Gym has nine pre-filled tables: `members`, `trainers`, `membership_plans`,
+  `memberships`, `classes`, `class_sessions`, `bookings`, `visits`, and `payments`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -43,8 +45,34 @@ role remains selected. The page initially opens in Bank mode.
 The admin reset button restores the selected mode's sample data and removes
 only its saved copy. Existing Bank databases continue using
 `bank-sql-workbench-db-v1`; E-commerce uses `ecommerce-sql-workbench-db-v1`,
-Online gambling uses `gambling-sql-workbench-db-v1`, and Hospital uses
-`hospital-sql-workbench-db-v1`.
+Online gambling uses `gambling-sql-workbench-db-v1`, Hospital uses
+`hospital-sql-workbench-db-v1`, and Gym uses `gym-sql-workbench-db-v1`.
+
+## Gym model and learning scenarios
+
+The fictional dataset separates members and trainers from membership plans,
+individual memberships, classes, sessions, bookings, visits and payment
+attempts. Memberships snapshot the plan name, price and currency so later plan
+changes do not alter historical purchases. Prices and payments use integer
+minor units and explicit currencies; totals are grouped by currency. Unique
+references, foreign keys, status checks and indexes illustrate data integrity.
+Seeded timestamps use UTC and dates use ISO format.
+
+Examples cover active memberships, members without memberships, scheduled
+session availability, visits per member, paid amounts by currency and
+historical prices. Availability counts booked and attended reservations while
+excluding cancelled bookings. Booking and payment records are separate
+one-to-many relationships; aggregate them separately to avoid multiplying totals.
+The active-membership example uses the stored status, not the current date.
+Paid amounts are not net revenue and do not subtract refunded entries.
+
+**This is an offline SQL learning model, not a gym management service.**
+Direct edits do not enforce class capacity, membership eligibility, scheduling
+conflicts, payment processing, plan duration or historical immutability.
+Date ordering checks do not validate date formats or calendar validity.
+Production systems need server-side validation, atomic booking and concurrency
+control, payment reconciliation and appropriate privacy protections. Do not
+enter real personal, payment or health information.
 
 ## Hospital model and learning scenarios
 

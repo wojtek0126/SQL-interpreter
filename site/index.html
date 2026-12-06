@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice SQL with mock banking, e-commerce, online gambling and hospital databases in your browser.">
+  <meta name="description" content="Practice SQL with mock banking, e-commerce, gambling, hospital and gym databases in your browser.">
   <title>SQL Workbench</title>
   <link rel="icon" href="./favicon.svg?v=database-1" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=workbench-2">
@@ -18,6 +18,7 @@
         <option value="ecommerce">E-commerce</option>
         <option value="gambling">Online gambling</option>
         <option value="hospital">Hospital</option>
+        <option value="gym">Gym</option>
       </select>
       <label for="role">Demo role</label>
       <select id="role" aria-label="Demo role">
@@ -73,6 +74,21 @@
         health record or medical system. The demo does not enforce clinical
         workflows, consent, patient privacy, access control or regulatory
         compliance. Do not enter real patient information or use it for care.</p>
+    </section>
+    <section class="card" id="gym-principles" hidden>
+      <h2>Gym data principles</h2>
+      <p>Fictional members, trainers, membership plans, memberships, classes,
+        sessions, bookings, visits and payments are separate related entities.
+        Identifiers, foreign keys, status checks and indexes support learning
+        about gym operations and reporting.</p>
+      <p>Memberships snapshot plan name, price and currency. Prices and payments
+        use integer minor units with an explicit currency. Session availability
+        counts booked and attended reservations, not cancelled bookings. Paid
+        totals are not net revenue and do not subtract refunded entries.</p>
+      <p class="muted">This is an offline SQL learning dataset, not a gym
+        management system. Edits do not enforce capacity, membership eligibility,
+        schedules, payment processing or privacy. Do not enter real personal,
+        payment or health information.</p>
     </section>
     <div class="layout" id="workbench" data-is-admin="false">
       <aside class="card sidebar">
@@ -191,6 +207,7 @@ FULL OUTER JOIN loans l
   <script src="./ecommerce.js?v=workbench-2"></script>
   <script src="./gambling.js?v=workbench-3"></script>
   <script src="./hospital.js?v=workbench-4"></script>
-  <script src="./app.js?v=workbench-4"></script>
+  <script src="./gym.js?v=workbench-5"></script>
+  <script src="./app.js?v=workbench-5"></script>
 </body>
 </html>
