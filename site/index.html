@@ -3,15 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice SQL with a mock banking database in your browser.">
-  <title>Bank SQL Workbench</title>
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
+  <meta name="description" content="Practice SQL with mock banking and e-commerce databases in your browser.">
+  <title>SQL Workbench | Bank and E-commerce</title>
+  <link rel="icon" href="./favicon.svg?v=database-1" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=workbench-2">
 </head>
 <body>
   <header class="topbar">
-    <h1>🏦 Bank SQL Workbench</h1>
+    <h1 id="workbench-title">Bank SQL Workbench</h1>
     <div class="user-info">
+      <label for="mode">Workbench</label>
+      <select id="mode" disabled>
+        <option value="bank">Bank</option>
+        <option value="ecommerce">E-commerce</option>
+      </select>
       <label for="role">Demo role</label>
       <select id="role" aria-label="Demo role">
         <option value="user">Regular user (read-only)</option>
@@ -21,7 +26,22 @@
     </div>
   </header>
   <main>
-    <p class="notice"><strong>Browser-only demo:</strong> your data stays in this browser and resets when you reload. The role switch is for learning only—not real authentication or security.</p>
+    <p class="notice"><strong>Browser-only demo:</strong> each mode saves its own data in this browser across reloads. The role switch is for learning only—not real authentication or security.</p>
+    <section class="card" id="commerce-principles" hidden>
+      <h2>E-commerce data principles</h2>
+      <p>Customers, catalog, orders, payment attempts and shipments are separate related
+        entities. Unique SKUs and checkout idempotency keys prevent duplicate identifiers.
+        Money uses integer minor units with an explicit currency; do not add amounts across
+        currencies. This sample uses USD cents.</p>
+      <p>Order lines snapshot the purchased SKU, name and price; orders snapshot the delivery
+        address. Catalog edits should not rewrite purchase history. Totals include line
+        discounts, line taxes and shipping. Available stock is on-hand minus reserved stock.
+        Constraints reject invalid quantities, stock and status values; indexes support joins.</p>
+      <p class="muted">These are learning tables, not a checkout service. Writes do not
+        automatically reserve stock, capture payments, calculate taxes or enforce lifecycle
+        transitions. Production checkout needs server-side transactions, concurrency control
+        and provider event reconciliation. No real payment or personal data belongs here.</p>
+    </section>
     <div class="layout" id="workbench" data-is-admin="false">
       <aside class="card sidebar">
         <h2>Schema</h2>
@@ -30,7 +50,7 @@
         <ul class="examples" id="examples"></ul>
         <section id="admin-tools" hidden>
           <h2>Admin</h2>
-          <button type="button" id="reset-db" class="btn btn-danger">Reset database</button>
+          <button type="button" id="reset-db" class="btn btn-danger" disabled>Reset database</button>
         </section>
       </aside>
 
@@ -134,8 +154,9 @@ FULL OUTER JOIN loans l
   </main>
   <script src="./vendor/sql.js/sql-wasm.js"></script>
   <script src="./query-policy.js"></script>
-  <script src="./database-storage.js"></script>
+  <script src="./database-storage.js?v=workbench-2"></script>
   <script src="./select-builder.js"></script>
-  <script src="./app.js"></script>
+  <script src="./ecommerce.js?v=workbench-2"></script>
+  <script src="./app.js?v=workbench-2"></script>
 </body>
 </html>

@@ -49,3 +49,19 @@ test("SQLite data survives a save and reload", async () => {
   original.close();
   restored.close();
 });
+
+test("workbench databases save, restore and reset independently", () => {
+  const storage = createStorage();
+  const bankBytes = Uint8Array.from([1, 2]);
+  const commerceBytes = Uint8Array.from([3, 4]);
+  save({ export: () => bankBytes }, storage);
+  save({ export: () => commerceBytes }, storage, "ecommerce-sql-workbench-db-v1");
+  const SQL = { Database: class { constructor(bytes) { this.bytes = bytes; } } };
+  const noSeed = () => assert.fail("must restore saved data");
+  assert.deepEqual(load(SQL, storage, noSeed).bytes, bankBytes);
+  assert.deepEqual(load(SQL, storage, noSeed, "ecommerce-sql-workbench-db-v1").bytes, commerceBytes);
+  clear(storage, "ecommerce-sql-workbench-db-v1");
+  assert.deepEqual(load(SQL, storage, noSeed).bytes, bankBytes);
+  const seed = {};
+  assert.equal(load(SQL, storage, () => seed, "ecommerce-sql-workbench-db-v1"), seed);
+});

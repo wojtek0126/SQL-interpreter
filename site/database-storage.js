@@ -21,17 +21,17 @@
     return Uint8Array.from(binary, (character) => character.charCodeAt(0));
   }
 
-  function load(SQL, browserStorage, createDatabase) {
-    const saved = browserStorage.getItem(STORAGE_KEY);
+  function load(SQL, browserStorage, createDatabase, key = STORAGE_KEY) {
+    const saved = browserStorage.getItem(key);
     return saved === null ? createDatabase() : new SQL.Database(decode(saved));
   }
 
-  function save(database, browserStorage) {
-    browserStorage.setItem(STORAGE_KEY, encode(database.export()));
+  function save(database, browserStorage, key = STORAGE_KEY) {
+    browserStorage.setItem(key, encode(database.export()));
   }
 
-  function clear(browserStorage) {
-    browserStorage.removeItem(STORAGE_KEY);
+  function clear(browserStorage, key = STORAGE_KEY) {
+    browserStorage.removeItem(key);
   }
 
   return { clear, load, save };

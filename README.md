@@ -1,15 +1,18 @@
-# SQL-interpreter for banking
+# SQL Interpreter
 
-## Bank SQL Workbench
+## Bank and E-commerce SQL Workbenches
 
-A static, browser-only SQL learning demo for a mock banking database. It runs
+A static, browser-only SQL learning demo with mock banking and e-commerce databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
 ## Features
 
-- Five related, pre-filled tables: `branches`, `customers`, `accounts`,
-  `transactions`, and `loans`
+- A **Workbench** selector switches between Bank and E-commerce without
+  sharing data. Bank retains its five pre-filled tables: `branches`, `customers`,
+  `accounts`, `transactions`, and `loans`
+- E-commerce has eight pre-filled tables: `customers`, `categories`, `products`,
+  `inventory`, `orders`, `order_items`, `payments`, and `shipments`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -19,16 +22,58 @@ server, database service, account, or external runtime CDN is needed.
   `customers.customer_id`)
   RIGHT OUTER JOIN keeps all rows from the joined table; FULL OUTER JOIN keeps
   all rows from both tables. Unmatched columns appear as `NULL`.
-- Schema browser and admin demo reset button
-- A join knowledge section beneath the SQL editor with banking examples for
+- Schema browser and admin demo reset button (resets only the selected mode)
+- A join knowledge section beneath the SQL editor with mode-specific examples for
   each available join type
 - A role switch that gives the regular-user demo `SELECT` access and the
   admin demo `SELECT`, `INSERT`, `UPDATE`, and `DELETE` access
 
-The database is created in the visitor's browser. Changes are saved in that
+Each database is created in the visitor's browser. Changes are saved in that
 browser's local storage and remain across page reloads and browser restarts on
-the same device. The admin reset button restores the sample data and removes
-the saved copy.
+the same device. Switching modes preserves edits, clears the SQL editor and
+builder filters, and loads the selected schema, queries and join lessons. The
+role remains selected. The page initially opens in Bank mode.
+
+The admin reset button restores the selected mode's sample data and removes
+only its saved copy. Existing Bank databases continue using
+`bank-sql-workbench-db-v1`; E-commerce uses `ecommerce-sql-workbench-db-v1`.
+
+## E-commerce model and learning scenarios
+
+The model follows common relational commerce patterns:
+
+- Customer and product records are separate from orders, line items, payment
+  attempts and shipments, with foreign keys and indexed lookup columns.
+- Prices, taxes, discounts, shipping and payment amounts use **integer minor
+  units**, not floating-point money. The seeded currency is USD, so 100 cents
+  means USD 1.00. Aggregate by currency; real applications must also account
+  for currencies with different minor-unit precision.
+- Order lines keep the purchased SKU, product name and unit price as historical
+  snapshots. Orders keep a shipping-name/address snapshot. Changing catalog
+  prices does not change historical order totals.
+- Inventory separates on-hand from reserved quantities. Available stock is
+  `on_hand - reserved`; constraints reject negative quantities and reservations
+  larger than stock.
+- Unique SKUs, order numbers, payment provider references, checkout idempotency
+  keys and tracking numbers prevent duplicate identifiers. Payment attempts
+  are separate rows, including a failed attempt followed by a successful retry.
+  No card numbers or credentials are stored.
+- Status checks restrict the allowed values for orders, payments and shipments.
+  Parent rows with dependent records cannot be deleted while foreign keys are enabled.
+
+Examples cover customers without orders, low available stock, order totals
+including discounts/tax/shipping, captured payments grouped by currency, paid
+orders awaiting shipment, historical versus current prices, and reconciliation.
+Reconciliation aggregates line items and payment attempts separately to avoid
+double-counting from one-to-many joins.
+
+This is a SQL learning model, **not production checkout logic**. Editor writes
+do not automatically reserve stock, capture/refund payments, calculate taxes,
+enforce status transitions, or update related rows. Production services need
+atomic checkout transactions, concurrent stock-reservation control, server-side
+validation, immutable purchase records, and idempotent provider-webhook handling.
+The demo accepts one SQL statement at a time, so it does not offer a multi-step
+checkout transaction. All identities and addresses are fictional.
 
 ## Run locally
 
@@ -65,7 +110,8 @@ disables schema changes and other command types.
 
 ## Tests
 
-The SQL policy, query builder, and browser persistence have Node.js tests:
+The SQL policy, query builder, browser persistence and e-commerce data constraints
+and sample queries have Node.js tests:
 
 ```bash
 npm ci

@@ -122,22 +122,65 @@ ORDER BY tx_date DESC;`],
   const joinLeftSelect = document.getElementById("b-join-left");
   const joinRightSelect = document.getElementById("b-join-right");
   const columnsBox = document.getElementById("b-columns");
+  const modeSelect = document.getElementById("mode");
+  const resetButton = document.getElementById("reset-db");
+  const joinGuide = document.querySelector(".join-guide");
+  const bankJoinGuide = joinGuide.cloneNode(true);
+  const storageKeys = {
+    bank: "bank-sql-workbench-db-v1",
+    ecommerce: "ecommerce-sql-workbench-db-v1",
+  };
+  let mode = "bank";
   let db;
   let tables = [];
 
-  function makeDatabase() {
+  function makeDatabase(selectedMode = mode) {
+    const dataset = selectedMode === "ecommerce" ? EcommerceDataset : { schemaSql, seedRows };
     const database = new SQL.Database();
-    database.run(schemaSql);
-    for (const [table, rows] of Object.entries(seedRows)) {
-      const placeholders = rows[0].map(() => "?").join(", ");
-      const statement = database.prepare(`INSERT INTO ${table} VALUES (${placeholders})`);
-      try {
-        rows.forEach((row) => statement.run(row));
-      } finally {
-        statement.free();
+    try {
+      database.run(dataset.schemaSql);
+      for (const [table, rows] of Object.entries(dataset.seedRows)) {
+        const placeholders = rows[0].map(() => "?").join(", ");
+        const statement = database.prepare(`INSERT INTO ${table} VALUES (${placeholders})`);
+        try {
+          rows.forEach((row) => statement.run(row));
+        } finally {
+          statement.free();
+        }
       }
+      return database;
+    } catch (error) {
+      database.close();
+      throw error;
     }
-    return database;
+  }
+
+  function saveDatabase() {
+    try {
+      DatabaseStorage.save(db, window.localStorage, storageKeys[mode]);
+    } finally {
+      // sql.js export reopens the database and resets connection pragmas.
+      db.run("PRAGMA foreign_keys = ON");
+    }
+  }
+
+  function loadDatabase(selectedMode) {
+    const database = DatabaseStorage.load(
+      SQL, window.localStorage, () => makeDatabase(selectedMode), storageKeys[selectedMode]
+    );
+    try {
+      database.run("PRAGMA foreign_keys = ON");
+      const names = database.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")[0];
+      const expected = Object.keys(selectedMode === "ecommerce" ? EcommerceDataset.seedRows : seedRows);
+      if (!names || names.values.length !== expected.length ||
+          !expected.every((name) => names.values.some(([saved]) => saved === name))) {
+        throw new Error("Saved database does not match this workbench's schema.");
+      }
+      return database;
+    } catch (error) {
+      database.close();
+      throw error;
+    }
   }
 
   function showStatus(message, kind) {
@@ -213,7 +256,7 @@ ORDER BY tx_date DESC;`],
     const previous = tableSelect.value;
     tableSelect.replaceChildren();
     tables.forEach((table) => tableSelect.appendChild(new Option(table.name, table.name)));
-    if (previous) tableSelect.value = previous;
+    if (tables.some((table) => table.name === previous)) tableSelect.value = previous;
     updateJoinTables();
     renderBuilderColumns();
   }
@@ -353,6 +396,7 @@ ORDER BY tx_date DESC;`],
   }
 
   function runSql() {
+    if (!db) return showStatus("SQLite is not ready yet.", "error");
     let operation;
     try {
       operation = QueryPolicy.validate(sqlBox.value, roleSelect.value);
@@ -386,7 +430,7 @@ ORDER BY tx_date DESC;`],
           ? rows.length + " row(s) returned" + (truncated ? ` (limited to the first ${MAX_ROWS})` : "")
           : changes + " row(s) affected";
         try {
-          DatabaseStorage.save(db, window.localStorage);
+          saveDatabase();
           showStatus(resultMessage + "; changes saved on this browser.", "success");
         } catch (error) {
           showStatus(
@@ -425,16 +469,68 @@ ORDER BY tx_date DESC;`],
     renderBuilderColumns();
   }
 
-  examples.forEach(([title, sql]) => {
-    const item = el("li");
-    const button = el("button", title, "link");
-    button.type = "button";
-    button.addEventListener("click", () => {
-      sqlBox.value = sql;
-      sqlBox.focus();
+  function renderMode() {
+    const commerce = mode === "ecommerce";
+    const title = commerce ? "E-commerce SQL Workbench" : "Bank SQL Workbench";
+    document.getElementById("workbench-title").textContent = title;
+    document.title = title;
+    document.getElementById("commerce-principles").hidden = !commerce;
+    sqlBox.placeholder = commerce ? "SELECT * FROM orders;" : "SELECT * FROM accounts;";
+    document.getElementById("b-where").placeholder = commerce ? "e.g. price_cents > 1000" : "e.g. balance > 1000";
+    document.getElementById("b-order").placeholder = commerce ? "e.g. price_cents DESC" : "e.g. balance DESC";
+    const examplesBox = document.getElementById("examples");
+    examplesBox.replaceChildren();
+    (commerce ? EcommerceDataset.examples : examples).forEach(([label, sql]) => {
+      const item = el("li");
+      const button = el("button", label, "link");
+      button.type = "button";
+      button.addEventListener("click", () => {
+        sqlBox.value = sql;
+        sqlBox.focus();
+      });
+      item.appendChild(button);
+      examplesBox.appendChild(item);
     });
-    item.appendChild(button);
-    document.getElementById("examples").appendChild(item);
+    joinGuide.replaceChildren(...Array.from(bankJoinGuide.childNodes, (node) => node.cloneNode(true)));
+    if (commerce) {
+      joinGuide.replaceChildren();
+      const heading = el("h2", "Join knowledge");
+      heading.id = "join-guide-title";
+      joinGuide.appendChild(heading);
+      joinGuide.appendChild(el("p", "Try these joins with the e-commerce dataset. One-to-many joins can multiply rows: aggregate order lines and payments separately before reconciling totals."));
+      EcommerceDataset.joins.forEach(([label, description, sql]) => {
+        const details = el("details");
+        details.appendChild(el("summary", label));
+        details.appendChild(el("p", description));
+        details.appendChild(el("pre")).appendChild(el("code", sql));
+        joinGuide.appendChild(details);
+      });
+      joinGuide.appendChild(el("p", "Outer joins show NULL on the unmatched side. Put optional-side filters in ON when unmatched rows should remain.", "muted"));
+    }
+  }
+
+  modeSelect.addEventListener("change", () => {
+    const nextMode = modeSelect.value;
+    let nextDb;
+    try {
+      saveDatabase();
+      nextDb = loadDatabase(nextMode);
+    } catch (error) {
+      if (nextDb) nextDb.close();
+      modeSelect.value = mode;
+      return showStatus("Could not switch workbenches: " + error.message, "error");
+    }
+    db.close();
+    db = nextDb;
+    mode = nextMode;
+    tableSelect.replaceChildren();
+    joinTableSelect.replaceChildren(new Option("None", ""));
+    for (const id of ["b-where", "b-order", "b-limit"]) document.getElementById(id).value = "";
+    sqlBox.value = "";
+    resultsBox.replaceChildren();
+    loadSchema();
+    renderMode();
+    showStatus("Ready. " + document.title + " has its own saved database.", "success");
   });
 
   runButton.addEventListener("click", runSql);
@@ -460,14 +556,21 @@ ORDER BY tx_date DESC;`],
     renderBuilderColumns();
   });
   document.getElementById("b-generate").addEventListener("click", generateSql);
-  document.getElementById("reset-db").addEventListener("click", () => {
-    if (!confirm("Restore the database to the original mock data? All changes will be lost.")) return;
-    if (db) db.close();
-    db = makeDatabase();
+  resetButton.addEventListener("click", () => {
+    if (!db || roleSelect.value !== "admin") return;
+    if (!confirm("Restore " + document.title + " to the original mock data? Changes in this mode will be lost.")) return;
+    let nextDb;
+    try {
+      nextDb = makeDatabase();
+    } catch (error) {
+      return showStatus("Could not reset database: " + error.message, "error");
+    }
+    db.close();
+    db = nextDb;
     loadSchema();
     resultsBox.replaceChildren();
     try {
-      DatabaseStorage.clear(window.localStorage);
+      DatabaseStorage.clear(window.localStorage, storageKeys[mode]);
       showStatus("Database restored to the original mock data.", "success");
     } catch (error) {
       showStatus(
@@ -478,13 +581,16 @@ ORDER BY tx_date DESC;`],
   });
 
   setRole();
+  renderMode();
   initSqlJs({
     locateFile: (file) => "./vendor/sql.js/" + file,
   }).then((SQL) => {
     window.SQL = SQL;
-    db = DatabaseStorage.load(SQL, window.localStorage, makeDatabase);
+    db = loadDatabase(mode);
     loadSchema();
     runButton.disabled = false;
+    modeSelect.disabled = false;
+    resetButton.disabled = false;
     showStatus("Ready. SQLite is running in your browser; edits are saved on this device.", "success");
   }).catch((error) => {
     showStatus("Could not load browser SQLite or restore saved data: " + error.message, "error");
