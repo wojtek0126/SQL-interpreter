@@ -61,6 +61,8 @@ test("workbench databases save, restore and reset independently", () => {
   const dropshipBytes = Uint8Array.from([13, 14]);
   const hotelWarehouseBytes = Uint8Array.from([15, 16]);
   const funeralBytes = Uint8Array.from([17, 18]);
+  const bookingBytes = Uint8Array.from([19, 20]);
+  const restaurantBytes = Uint8Array.from([21, 22]);
   save({ export: () => bankBytes }, storage);
   save({ export: () => commerceBytes }, storage, "ecommerce-sql-workbench-db-v1");
   save({ export: () => gamblingBytes }, storage, "gambling-sql-workbench-db-v1");
@@ -70,6 +72,8 @@ test("workbench databases save, restore and reset independently", () => {
   save({ export: () => dropshipBytes }, storage, "dropship-sql-workbench-db-v1");
   save({ export: () => hotelWarehouseBytes }, storage, "hotel-warehouse-sql-workbench-db-v1");
   save({ export: () => funeralBytes }, storage, "funeral-sql-workbench-db-v1");
+  save({ export: () => bookingBytes }, storage, "booking-sql-workbench-db-v1");
+  save({ export: () => restaurantBytes }, storage, "restaurant-sql-workbench-db-v1");
   const SQL = { Database: class { constructor(bytes) { this.bytes = bytes; } } };
   const noSeed = () => assert.fail("must restore saved data");
   assert.deepEqual(load(SQL, storage, noSeed).bytes, bankBytes);
@@ -81,6 +85,15 @@ test("workbench databases save, restore and reset independently", () => {
   assert.deepEqual(load(SQL, storage, noSeed, "dropship-sql-workbench-db-v1").bytes, dropshipBytes);
   assert.deepEqual(load(SQL, storage, noSeed, "hotel-warehouse-sql-workbench-db-v1").bytes, hotelWarehouseBytes);
   assert.deepEqual(load(SQL, storage, noSeed, "funeral-sql-workbench-db-v1").bytes, funeralBytes);
+  assert.deepEqual(load(SQL, storage, noSeed, "booking-sql-workbench-db-v1").bytes, bookingBytes);
+  assert.deepEqual(load(SQL, storage, noSeed, "restaurant-sql-workbench-db-v1").bytes, restaurantBytes);
+  clear(storage, "booking-sql-workbench-db-v1");
+  assert.deepEqual(load(SQL, storage, noSeed, "restaurant-sql-workbench-db-v1").bytes, restaurantBytes);
+  assert.deepEqual(load(SQL, storage, noSeed, "funeral-sql-workbench-db-v1").bytes, funeralBytes);
+  assert.equal(load(SQL, storage, () => "fresh booking", "booking-sql-workbench-db-v1"), "fresh booking");
+  clear(storage, "restaurant-sql-workbench-db-v1");
+  assert.deepEqual(load(SQL, storage, noSeed, "funeral-sql-workbench-db-v1").bytes, funeralBytes);
+  assert.equal(load(SQL, storage, () => "fresh restaurant", "restaurant-sql-workbench-db-v1"), "fresh restaurant");
   clear(storage, "funeral-sql-workbench-db-v1");
   assert.deepEqual(load(SQL, storage, noSeed, "hotel-warehouse-sql-workbench-db-v1").bytes, hotelWarehouseBytes);
   assert.deepEqual(load(SQL, storage, noSeed, "dropship-sql-workbench-db-v1").bytes, dropshipBytes);

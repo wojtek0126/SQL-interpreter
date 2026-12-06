@@ -3,14 +3,14 @@
 ## SQL Workbench modes
 
 A static, browser-only SQL learning demo with mock banking, e-commerce,
-online gambling, hospital, gym, holiday booking, dropship warehouse, hotel and
-funeral home databases. It runs
+online gambling, hospital, gym, holiday booking, dropship warehouse, hotel,
+funeral home, online appointment booking and restaurant databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
 ## Features
 
-- A **Workbench** selector switches between all nine modes without
+- A **Workbench** selector switches between all eleven modes without
   sharing data. Bank retains its five pre-filled tables: `branches`, `customers`,
   `accounts`, `transactions`, and `loans`
 - E-commerce has eight pre-filled tables: `customers`, `categories`, `products`,
@@ -31,6 +31,10 @@ server, database service, account, or external runtime CDN is needed.
   `customers`, `guests`, `reservations`, and `reservation_guests`
 - Funeral Home has seven pre-filled tables: `funeral_homes`, `clients`, `deceased`,
   `cases`, `services`, `case_services`, and `payments`
+- Online Booking has six pre-filled tables: `providers`, `services`, `slots`,
+  `customers`, `bookings`, and `payments`
+- Restaurant has six pre-filled tables: `dining_tables`, `menu_items`, `customers`,
+  `orders`, `order_items`, and `payments`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -59,8 +63,46 @@ Online gambling uses `gambling-sql-workbench-db-v1`, Hospital uses
 `hospital-sql-workbench-db-v1`, Gym uses `gym-sql-workbench-db-v1`,
 Holidays uses `holidays-sql-workbench-db-v1`, Dropship Warehouse uses
 `dropship-sql-workbench-db-v1`, Hotel uses the previous Hotel Warehouse key
-`hotel-warehouse-sql-workbench-db-v1`, and Funeral Home uses
-`funeral-sql-workbench-db-v1`.
+`hotel-warehouse-sql-workbench-db-v1`, Funeral Home uses
+`funeral-sql-workbench-db-v1`, Online Booking uses `booking-sql-workbench-db-v1`,
+and Restaurant uses `restaurant-sql-workbench-db-v1`.
+
+## Online Booking model and learning scenarios
+
+The fictional appointment dataset separates providers and services from
+time slots, customers, bookings and payment attempts. Bookings snapshot the
+service name, price and currency. Prices and payments use integer minor units
+and explicit currencies. Examples show slot availability, customers without
+bookings, provider schedules, paid amounts and historical prices.
+
+Availability counts pending, confirmed and completed bookings, excluding
+cancelled ones; slot status is used without filtering by the current time.
+The unique slot/customer pair also prevents rebooking that same pair after
+cancellation. Paid amounts are not net revenue and do not subtract refunds.
+Aggregate bookings separately from payment attempts to avoid multiplying counts.
+
+**This is an offline SQL learning model, not a booking service.** Edits do not
+enforce capacity, prevent overlapping appointments, validate time formats,
+process payments, enforce immutable snapshots or provide privacy controls.
+Timestamp ordering assumes consistently formatted UTC timestamps. Real systems
+need atomic allocation, validation, payment reconciliation and privacy
+protections. Do not enter real customer or payment information.
+
+## Restaurant model and learning scenarios
+
+The fictional dataset separates dining tables, menu items and customers from
+orders, food lines and payment attempts. A null table denotes takeaway; order
+lines snapshot item name, price and currency. Examples show food totals,
+customers without orders, open orders, paid amounts and historical prices.
+Totals group by currency and exclude cancelled orders and lines, tax and tips.
+Paid amounts are not net revenue and do not subtract refunds. Aggregate food
+lines and payment attempts separately to avoid multiplying totals.
+
+**This is an offline SQL learning model, not a restaurant service.** Edits do
+not enforce table capacity, availability, inventory, food safety, payment
+processing, immutable snapshots or privacy. Real systems need validation,
+reconciliation and privacy protections. Do not enter real customer or payment
+information.
 
 ## Funeral Home model and learning scenarios
 

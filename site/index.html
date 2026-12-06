@@ -23,6 +23,8 @@
         <option value="dropship">Dropship warehouse</option>
         <option value="hotelWarehouse">Hotel</option>
         <option value="funeral">Funeral home</option>
+        <option value="booking">Online booking</option>
+        <option value="restaurant">Restaurant</option>
       </select>
       <label for="role">Demo role</label>
       <select id="role" aria-label="Demo role">
@@ -152,6 +154,29 @@
         legal compliance, scheduling or payment processing. Do not enter real
         personal, financial or other sensitive information.</p>
     </section>
+    <section class="card" id="booking-principles" hidden>
+      <h2>Online booking data principles</h2>
+      <p>Fictional providers, services, time slots, customers, bookings and
+        payment attempts are separate entities. Bookings snapshot the service
+        name, price and currency.</p>
+      <p>Availability counts pending, confirmed and completed bookings, not
+        cancelled bookings; it uses stored slot status, not the current time.
+        Paid totals do not subtract refunded entries.</p>
+      <p class="muted">This is an offline SQL learning model, not a booking
+        service. Edits do not enforce capacity, prevent schedule conflicts,
+        process payments or protect personal data. Do not enter real information.</p>
+    </section>
+    <section class="card" id="restaurant-principles" hidden>
+      <h2>Restaurant data principles</h2>
+      <p>Fictional dining tables, menu items, customers, orders, food lines and
+        payment attempts are separate entities. Order lines snapshot item names,
+        prices and currencies; an order without a table represents takeaway.</p>
+      <p>Food totals exclude cancelled orders and lines, tax and tips. Paid totals
+        do not subtract refunded entries. Money uses integer minor units.</p>
+      <p class="muted">This is an offline SQL learning model, not a restaurant
+        service. Edits do not enforce table capacity, inventory, food safety,
+        payment workflows or privacy. Do not enter real information.</p>
+    </section>
     <div class="layout" id="workbench" data-is-admin="false">
       <aside class="card sidebar">
         <h2>Schema</h2>
@@ -274,6 +299,8 @@ FULL OUTER JOIN loans l
   <script src="./dropship.js?v=workbench-7"></script>
   <script src="./hotel-warehouse.js?v=workbench-9"></script>
   <script src="./funeral.js?v=workbench-11"></script>
-  <script src="./app.js?v=workbench-11"></script>
+  <script src="./booking.js?v=workbench-12"></script>
+  <script src="./restaurant.js?v=workbench-12"></script>
+  <script src="./app.js?v=workbench-12"></script>
 </body>
 </html>

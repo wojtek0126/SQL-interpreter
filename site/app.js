@@ -136,6 +136,8 @@ ORDER BY tx_date DESC;`],
     dropship: "dropship-sql-workbench-db-v1",
     hotelWarehouse: "hotel-warehouse-sql-workbench-db-v1",
     funeral: "funeral-sql-workbench-db-v1",
+    booking: "booking-sql-workbench-db-v1",
+    restaurant: "restaurant-sql-workbench-db-v1",
   };
   const datasets = {
     bank: { schemaSql, seedRows, examples },
@@ -147,6 +149,8 @@ ORDER BY tx_date DESC;`],
     dropship: DropshipDataset,
     hotelWarehouse: HotelWarehouseDataset,
     funeral: FuneralDataset,
+    booking: BookingDataset,
+    restaurant: RestaurantDataset,
   };
   let mode = "bank";
   let db;
@@ -505,6 +509,8 @@ ORDER BY tx_date DESC;`],
     const dropship = mode === "dropship";
     const hotelWarehouse = mode === "hotelWarehouse";
     const funeral = mode === "funeral";
+    const booking = mode === "booking";
+    const restaurant = mode === "restaurant";
     const settings = {
       bank: ["Bank SQL Workbench", "accounts", "balance", "banking"],
       ecommerce: ["E-commerce SQL Workbench", "orders", "price_cents", "e-commerce"],
@@ -515,6 +521,8 @@ ORDER BY tx_date DESC;`],
       dropship: ["Dropship Warehouse SQL Workbench", "inventory", "inventory_id", "dropship warehouse"],
       hotelWarehouse: ["Hotel SQL Workbench", "reservations", "reservation_id", "hotel"],
       funeral: ["Funeral Home SQL Workbench", "cases", "case_id", "funeral home"],
+      booking: ["Online Booking SQL Workbench", "bookings", "booking_id", "online booking"],
+      restaurant: ["Restaurant SQL Workbench", "orders", "order_id", "restaurant"],
     };
     const [title, sampleTable, sampleColumn, label] = settings[mode];
     document.getElementById("workbench-title").textContent = title;
@@ -527,8 +535,10 @@ ORDER BY tx_date DESC;`],
     document.getElementById("dropship-principles").hidden = !dropship;
     document.getElementById("hotel-warehouse-principles").hidden = !hotelWarehouse;
     document.getElementById("funeral-principles").hidden = !funeral;
+    document.getElementById("booking-principles").hidden = !booking;
+    document.getElementById("restaurant-principles").hidden = !restaurant;
     sqlBox.placeholder = `SELECT * FROM ${sampleTable};`;
-    document.getElementById("b-where").placeholder = `e.g. ${sampleColumn} > ${hospital || gym || holidays || dropship || hotelWarehouse || funeral ? 1 : 1000}`;
+    document.getElementById("b-where").placeholder = `e.g. ${sampleColumn} > ${hospital || gym || holidays || dropship || hotelWarehouse || funeral || booking || restaurant ? 1 : 1000}`;
     document.getElementById("b-order").placeholder = `e.g. ${sampleColumn} DESC`;
     const examplesBox = document.getElementById("examples");
     examplesBox.replaceChildren();
@@ -563,7 +573,11 @@ ORDER BY tx_date DESC;`],
                   ? "aggregate shipments by order line before calculating order totals"
                   : hotelWarehouse
                     ? "aggregate receipts by purchase line and guests by reservation separately"
-                    : "aggregate service selections and payments separately by case";
+                    : funeral
+                      ? "aggregate service selections and payments separately by case"
+                      : booking
+                        ? "aggregate bookings separately from payment attempts when counting slots"
+                        : "aggregate food lines and payments separately when reporting orders";
       joinGuide.appendChild(el("p", `Try these joins with the ${label} dataset. One-to-many joins can multiply rows: ${guidance}.`));
       datasets[mode].joins.forEach(([label, description, sql]) => {
         const details = el("details");
