@@ -1,15 +1,15 @@
 # SQL Interpreter
 
-## Bank, E-commerce, Online Gambling, Hospital and Gym SQL Workbenches
+## Bank, E-commerce, Online Gambling, Hospital, Gym and Holidays SQL Workbenches
 
-A static, browser-only SQL learning demo with mock banking, e-commerce and
-online gambling, hospital and gym databases. It runs
+A static, browser-only SQL learning demo with mock banking, e-commerce,
+online gambling, hospital, gym and holiday booking databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
 ## Features
 
-- A **Workbench** selector switches between all five modes without
+- A **Workbench** selector switches between all six modes without
   sharing data. Bank retains its five pre-filled tables: `branches`, `customers`,
   `accounts`, `transactions`, and `loans`
 - E-commerce has eight pre-filled tables: `customers`, `categories`, `products`,
@@ -21,6 +21,8 @@ server, database service, account, or external runtime CDN is needed.
   `medication_orders`
 - Gym has nine pre-filled tables: `members`, `trainers`, `membership_plans`,
   `memberships`, `classes`, `class_sessions`, `bookings`, `visits`, and `payments`
+- Holidays has seven pre-filled tables: `destinations`, `accommodations`,
+  `room_types`, `travelers`, `reservations`, `reservation_rooms`, and `payments`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -46,7 +48,33 @@ The admin reset button restores the selected mode's sample data and removes
 only its saved copy. Existing Bank databases continue using
 `bank-sql-workbench-db-v1`; E-commerce uses `ecommerce-sql-workbench-db-v1`,
 Online gambling uses `gambling-sql-workbench-db-v1`, Hospital uses
-`hospital-sql-workbench-db-v1`, and Gym uses `gym-sql-workbench-db-v1`.
+`hospital-sql-workbench-db-v1`, Gym uses `gym-sql-workbench-db-v1`, and
+Holidays uses `holidays-sql-workbench-db-v1`.
+
+## Holidays model and learning scenarios
+
+The fictional travel dataset separates destinations, accommodations and room
+types from travelers, reservations, reserved room lines and payment attempts.
+Each reserved line snapshots the room name, nightly price and currency. Prices
+and payments use integer minor units with an explicit currency; totals are
+grouped by currency. Foreign keys, unique references, status checks and
+indexes illustrate relational integrity.
+
+Examples show reservations, travelers without reservations, availability on
+a fixed sample date, room totals, paid amounts and historical prices.
+Availability counts pending and confirmed room quantities, excludes cancelled
+reservations and treats check-out as exclusive. Room totals use the number of
+nights and exclude taxes and fees. Paid amounts are not net revenue and do not
+subtract refunded entries. Aggregate room lines and payments separately to
+avoid multiplying totals when a reservation has several of each.
+
+**This is an offline SQL learning model, not a travel booking service.**
+SQL edits do not enforce inventory, prevent overbooking, validate calendar dates,
+reconcile currencies or payments, enforce immutable snapshots, or protect
+personal data. Date ordering assumes ISO-formatted dates; it does not validate
+their format or calendar validity. Real systems need server-side validation,
+atomic inventory allocation, payment reconciliation and privacy protections.
+Do not enter real traveler or payment information.
 
 ## Gym model and learning scenarios
 

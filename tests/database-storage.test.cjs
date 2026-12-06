@@ -57,11 +57,13 @@ test("workbench databases save, restore and reset independently", () => {
   const gamblingBytes = Uint8Array.from([5, 6]);
   const hospitalBytes = Uint8Array.from([7, 8]);
   const gymBytes = Uint8Array.from([9, 10]);
+  const holidaysBytes = Uint8Array.from([11, 12]);
   save({ export: () => bankBytes }, storage);
   save({ export: () => commerceBytes }, storage, "ecommerce-sql-workbench-db-v1");
   save({ export: () => gamblingBytes }, storage, "gambling-sql-workbench-db-v1");
   save({ export: () => hospitalBytes }, storage, "hospital-sql-workbench-db-v1");
   save({ export: () => gymBytes }, storage, "gym-sql-workbench-db-v1");
+  save({ export: () => holidaysBytes }, storage, "holidays-sql-workbench-db-v1");
   const SQL = { Database: class { constructor(bytes) { this.bytes = bytes; } } };
   const noSeed = () => assert.fail("must restore saved data");
   assert.deepEqual(load(SQL, storage, noSeed).bytes, bankBytes);
@@ -69,6 +71,11 @@ test("workbench databases save, restore and reset independently", () => {
   assert.deepEqual(load(SQL, storage, noSeed, "gambling-sql-workbench-db-v1").bytes, gamblingBytes);
   assert.deepEqual(load(SQL, storage, noSeed, "hospital-sql-workbench-db-v1").bytes, hospitalBytes);
   assert.deepEqual(load(SQL, storage, noSeed, "gym-sql-workbench-db-v1").bytes, gymBytes);
+  assert.deepEqual(load(SQL, storage, noSeed, "holidays-sql-workbench-db-v1").bytes, holidaysBytes);
+  clear(storage, "holidays-sql-workbench-db-v1");
+  assert.deepEqual(load(SQL, storage, noSeed, "gym-sql-workbench-db-v1").bytes, gymBytes);
+  assert.deepEqual(load(SQL, storage, noSeed, "hospital-sql-workbench-db-v1").bytes, hospitalBytes);
+  assert.equal(load(SQL, storage, () => "fresh holidays", "holidays-sql-workbench-db-v1"), "fresh holidays");
   clear(storage, "ecommerce-sql-workbench-db-v1");
   assert.deepEqual(load(SQL, storage, noSeed).bytes, bankBytes);
   assert.deepEqual(load(SQL, storage, noSeed, "gambling-sql-workbench-db-v1").bytes, gamblingBytes);

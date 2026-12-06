@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice SQL with mock banking, e-commerce, gambling, hospital and gym databases in your browser.">
+  <meta name="description" content="Practice SQL with mock banking, e-commerce, gambling, hospital, gym and holiday booking databases in your browser.">
   <title>SQL Workbench</title>
   <link rel="icon" href="./favicon.svg?v=database-1" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=workbench-2">
@@ -19,6 +19,7 @@
         <option value="gambling">Online gambling</option>
         <option value="hospital">Hospital</option>
         <option value="gym">Gym</option>
+        <option value="holidays">Holidays</option>
       </select>
       <label for="role">Demo role</label>
       <select id="role" aria-label="Demo role">
@@ -89,6 +90,19 @@
         management system. Edits do not enforce capacity, membership eligibility,
         schedules, payment processing or privacy. Do not enter real personal,
         payment or health information.</p>
+    </section>
+    <section class="card" id="holidays-principles" hidden>
+      <h2>Holiday booking data principles</h2>
+      <p>Fictional destinations, accommodations, room types, travelers,
+        reservations, reserved rooms and payment attempts are separate related
+        entities. Foreign keys, unique references and indexes illustrate
+        relational integrity and reporting.</p>
+      <p>Reserved rooms snapshot their name, nightly price and currency.
+        Availability counts pending and confirmed reservations, with check-out
+        dates excluded. Paid totals are not net revenue and do not subtract refunds.</p>
+      <p class="muted">This is an offline learning dataset, not a booking service.
+        SQL edits do not enforce inventory, prevent overlapping bookings, process
+        payments or protect personal data. Do not enter real traveler or payment information.</p>
     </section>
     <div class="layout" id="workbench" data-is-admin="false">
       <aside class="card sidebar">
@@ -208,6 +222,7 @@ FULL OUTER JOIN loans l
   <script src="./gambling.js?v=workbench-3"></script>
   <script src="./hospital.js?v=workbench-4"></script>
   <script src="./gym.js?v=workbench-5"></script>
-  <script src="./app.js?v=workbench-5"></script>
+  <script src="./holidays.js?v=workbench-6"></script>
+  <script src="./app.js?v=workbench-6"></script>
 </body>
 </html>
