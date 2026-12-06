@@ -5,6 +5,35 @@
 })(typeof globalThis === "object" ? globalThis : this, function () {
   "use strict";
 
+  const guestSchemaSql = `
+    CREATE TABLE customers (
+      customer_id INTEGER PRIMARY KEY,
+      customer_reference TEXT NOT NULL UNIQUE,
+      display_name TEXT NOT NULL
+    );
+    CREATE TABLE guests (
+      guest_id INTEGER PRIMARY KEY,
+      guest_reference TEXT NOT NULL UNIQUE,
+      display_name TEXT NOT NULL
+    );
+    CREATE TABLE reservations (
+      reservation_id INTEGER PRIMARY KEY,
+      reservation_reference TEXT NOT NULL UNIQUE,
+      hotel_id INTEGER NOT NULL REFERENCES hotels(hotel_id),
+      customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
+      check_in TEXT NOT NULL,
+      check_out TEXT NOT NULL CHECK (check_out > check_in),
+      status TEXT NOT NULL CHECK (status IN ('booked', 'checked_in', 'checked_out', 'cancelled'))
+    );
+    CREATE TABLE reservation_guests (
+      reservation_id INTEGER NOT NULL REFERENCES reservations(reservation_id),
+      guest_id INTEGER NOT NULL REFERENCES guests(guest_id),
+      PRIMARY KEY (reservation_id, guest_id)
+    );
+    CREATE INDEX reservations_hotel ON reservations(hotel_id, check_in);
+    CREATE INDEX reservations_customer ON reservations(customer_id);
+    CREATE INDEX reservation_guests_guest ON reservation_guests(guest_id);
+  `;
   const schemaSql = `
     PRAGMA foreign_keys = ON;
     CREATE TABLE hotels (
@@ -83,7 +112,7 @@
     CREATE INDEX purchase_items_inventory ON purchase_items(inventory_id);
     CREATE INDEX movements_inventory ON stock_movements(inventory_id, occurred_at);
     CREATE INDEX movements_purchase_item ON stock_movements(purchase_item_id);
-  `;
+  ` + guestSchemaSql;
   const seedRows = {
     hotels: [[1, "HOTEL-001", "Demo City Hotel"], [2, "HOTEL-002", "Demo Coast Hotel"]],
     warehouses: [
@@ -126,7 +155,65 @@
       [4, "MOVE-004", 2, 2, "purchase_received", 40, "2025-06-03T09:00:00Z"],
       [5, "MOVE-005", 3, null, "adjustment_out", 1, "2025-06-04T09:00:00Z"],
     ],
+    customers: [
+      [1, "CUS-001", "Demo Customer A"], [2, "CUS-002", "Demo Customer B"],
+      [3, "CUS-003", "Demo Customer C"],
+    ],
+    guests: [
+      [1, "GUEST-001", "Demo Guest A"], [2, "GUEST-002", "Demo Guest B"],
+      [3, "GUEST-003", "Demo Guest C"], [4, "GUEST-004", "Demo Guest D"],
+    ],
+    reservations: [
+      [1, "RES-001", 1, 1, "2025-06-10", "2025-06-13", "checked_in"],
+      [2, "RES-002", 2, 1, "2025-07-01", "2025-07-03", "booked"],
+      [3, "RES-003", 1, 2, "2025-06-20", "2025-06-22", "cancelled"],
+    ],
+    reservation_guests: [[1, 1], [1, 2], [2, 3], [3, 1]],
   };
+  const legacyTables = [
+    "hotels", "warehouses", "suppliers", "supplies", "inventory",
+    "purchase_orders", "purchase_items", "stock_movements",
+  ];
+
+  function migrate(database) {
+    const result = database.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
+    const names = result.length ? result[0].values.map(([name]) => name) : [];
+    if (names.length !== legacyTables.length || !legacyTables.every((name) => names.includes(name))) return false;
+    database.run("BEGIN");
+    try {
+      database.run(guestSchemaSql);
+      for (const table of ["customers", "guests"]) {
+        const placeholders = seedRows[table][0].map(() => "?").join(", ");
+        const statement = database.prepare(`INSERT INTO ${table} VALUES (${placeholders})`);
+        try {
+          seedRows[table].forEach((row) => statement.run(row));
+        } finally {
+          statement.free();
+        }
+      }
+      const matchingHotels = database.exec(
+        "SELECT hotel_id FROM hotels WHERE (hotel_id = 1 AND hotel_reference = 'HOTEL-001' AND hotel_name = 'Demo City Hotel') OR (hotel_id = 2 AND hotel_reference = 'HOTEL-002' AND hotel_name = 'Demo Coast Hotel')"
+      );
+      const ids = matchingHotels.length ? matchingHotels[0].values.map(([id]) => id) : [];
+      const reservations = seedRows.reservations.filter((row) => ids.includes(row[2]));
+      const reservationStatement = database.prepare("INSERT INTO reservations VALUES (?, ?, ?, ?, ?, ?, ?)");
+      const guestStatement = database.prepare("INSERT INTO reservation_guests VALUES (?, ?)");
+      try {
+        reservations.forEach((row) => reservationStatement.run(row));
+        seedRows.reservation_guests
+          .filter(([id]) => reservations.some((row) => row[0] === id))
+          .forEach((row) => guestStatement.run(row));
+      } finally {
+        reservationStatement.free();
+        guestStatement.free();
+      }
+      database.run("COMMIT");
+      return true;
+    } catch (error) {
+      database.run("ROLLBACK");
+      throw error;
+    }
+  }
   const examples = [
     ["Stock at or below reorder level", `SELECT h.hotel_name, w.warehouse_name, s.sku,
        i.on_hand, i.reorder_level
@@ -158,16 +245,34 @@ GROUP BY i.inventory_id ORDER BY i.inventory_id;`],
     ["Suppliers without purchase orders", `SELECT s.supplier_reference, s.supplier_name
 FROM suppliers s LEFT JOIN purchase_orders po ON po.supplier_id = s.supplier_id
 WHERE po.purchase_order_id IS NULL ORDER BY s.supplier_id;`],
+    ["Checked-in guests", `SELECT h.hotel_name, r.reservation_reference, g.guest_reference, g.display_name
+FROM reservations r JOIN hotels h ON h.hotel_id = r.hotel_id
+JOIN reservation_guests rg ON rg.reservation_id = r.reservation_id
+JOIN guests g ON g.guest_id = rg.guest_id
+WHERE r.status = 'checked_in' ORDER BY r.reservation_id, g.guest_id;`],
+    ["Customers and reservations", `SELECT c.customer_reference, c.display_name, r.reservation_reference,
+       h.hotel_name, r.check_in, r.check_out, r.status
+FROM customers c JOIN reservations r ON r.customer_id = c.customer_id
+JOIN hotels h ON h.hotel_id = r.hotel_id ORDER BY r.reservation_id;`],
+    ["Customers without reservations", `SELECT c.customer_reference, c.display_name
+FROM customers c LEFT JOIN reservations r ON r.customer_id = c.customer_id
+WHERE r.reservation_id IS NULL ORDER BY c.customer_id;`],
+    ["Guest counts per reservation", `SELECT r.reservation_reference, COUNT(rg.guest_id) AS guest_count
+FROM reservations r LEFT JOIN reservation_guests rg ON rg.reservation_id = r.reservation_id
+GROUP BY r.reservation_id ORDER BY r.reservation_id;`],
+    ["Guests without reservations", `SELECT g.guest_reference, g.display_name
+FROM guests g LEFT JOIN reservation_guests rg ON rg.guest_id = g.guest_id
+WHERE rg.reservation_id IS NULL ORDER BY g.guest_id;`],
   ];
   const joins = [
-    ["INNER JOIN", "List warehouses with their hotels.",
-      "SELECT h.hotel_name, w.warehouse_name\nFROM hotels h INNER JOIN warehouses w ON w.hotel_id = h.hotel_id;"],
-    ["LEFT JOIN (LEFT OUTER JOIN)", "Keep every supplier, even those without orders.",
-      "SELECT s.supplier_name, po.order_reference\nFROM suppliers s LEFT JOIN purchase_orders po ON po.supplier_id = s.supplier_id;"],
+    ["INNER JOIN", "List reservations and the customers who booked them.",
+      "SELECT c.display_name, r.reservation_reference\nFROM customers c INNER JOIN reservations r ON r.customer_id = c.customer_id;"],
+    ["LEFT JOIN (LEFT OUTER JOIN)", "Keep every guest, including guests without reservations.",
+      "SELECT g.display_name, rg.reservation_id\nFROM guests g LEFT JOIN reservation_guests rg ON rg.guest_id = g.guest_id;"],
     ["RIGHT OUTER JOIN", "Keep all supplies, including those without inventory.",
       "SELECT s.sku, i.on_hand\nFROM inventory i RIGHT OUTER JOIN supplies s ON i.supply_id = s.supply_id;"],
     ["FULL OUTER JOIN", "Keep purchase lines and movements; only receipts match.",
       "SELECT pi.supply_name_snapshot, m.movement_reference, m.reason\nFROM purchase_items pi FULL OUTER JOIN stock_movements m ON m.purchase_item_id = pi.purchase_item_id AND m.reason = 'purchase_received';"],
   ];
-  return { schemaSql, seedRows, examples, joins };
+  return { schemaSql, seedRows, examples, joins, migrate };
 });

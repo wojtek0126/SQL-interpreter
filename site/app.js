@@ -186,11 +186,19 @@ ORDER BY tx_date DESC;`],
     );
     try {
       database.run("PRAGMA foreign_keys = ON");
+      const migrated = selectedMode === "hotelWarehouse" && HotelWarehouseDataset.migrate(database);
       const names = database.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")[0];
       const expected = Object.keys(datasets[selectedMode].seedRows);
       if (!names || names.values.length !== expected.length ||
           !expected.every((name) => names.values.some(([saved]) => saved === name))) {
         throw new Error("Saved database does not match this workbench's schema.");
+      }
+      if (migrated) {
+        try {
+          DatabaseStorage.save(database, window.localStorage, storageKeys[selectedMode]);
+        } finally {
+          database.run("PRAGMA foreign_keys = ON");
+        }
       }
       return database;
     } catch (error) {
@@ -501,7 +509,7 @@ ORDER BY tx_date DESC;`],
       gym: ["Gym SQL Workbench", "members", "member_id", "gym"],
       holidays: ["Holidays SQL Workbench", "reservations", "reservation_id", "holidays"],
       dropship: ["Dropship Warehouse SQL Workbench", "inventory", "inventory_id", "dropship warehouse"],
-      hotelWarehouse: ["Hotel Warehouse SQL Workbench", "inventory", "inventory_id", "hotel warehouse"],
+      hotelWarehouse: ["Hotel SQL Workbench", "reservations", "reservation_id", "hotel"],
     };
     const [title, sampleTable, sampleColumn, label] = settings[mode];
     document.getElementById("workbench-title").textContent = title;
@@ -547,7 +555,7 @@ ORDER BY tx_date DESC;`],
                 ? "aggregate reserved rooms and payments separately when reporting reservations"
                 : dropship
                   ? "aggregate shipments by order line before calculating order totals"
-                  : "aggregate receipts by purchase line before calculating order totals";
+                  : "aggregate receipts by purchase line and guests by reservation separately";
       joinGuide.appendChild(el("p", `Try these joins with the ${label} dataset. One-to-many joins can multiply rows: ${guidance}.`));
       datasets[mode].joins.forEach(([label, description, sql]) => {
         const details = el("details");

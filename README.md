@@ -4,7 +4,7 @@
 
 A static, browser-only SQL learning demo with mock banking, e-commerce,
 online gambling, hospital, gym, holiday booking, dropship warehouse and hotel
-warehouse databases. It runs
+databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
@@ -26,8 +26,9 @@ server, database service, account, or external runtime CDN is needed.
   `room_types`, `travelers`, `reservations`, `reservation_rooms`, and `payments`
 - Dropship Warehouse has eight pre-filled tables: `suppliers`, `warehouses`,
   `products`, `inventory`, `customers`, `orders`, `order_items`, and `shipments`
-- Hotel Warehouse has eight pre-filled tables: `hotels`, `warehouses`, `suppliers`,
-  `supplies`, `inventory`, `purchase_orders`, `purchase_items`, and `stock_movements`
+- Hotel has twelve pre-filled tables: `hotels`, `warehouses`, `suppliers`,
+  `supplies`, `inventory`, `purchase_orders`, `purchase_items`, `stock_movements`,
+  `customers`, `guests`, `reservations`, and `reservation_guests`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -55,10 +56,23 @@ only its saved copy. Existing Bank databases continue using
 Online gambling uses `gambling-sql-workbench-db-v1`, Hospital uses
 `hospital-sql-workbench-db-v1`, Gym uses `gym-sql-workbench-db-v1`,
 Holidays uses `holidays-sql-workbench-db-v1`, Dropship Warehouse uses
-`dropship-sql-workbench-db-v1`, and Hotel Warehouse uses
+`dropship-sql-workbench-db-v1`, and Hotel uses the previous Hotel Warehouse key
 `hotel-warehouse-sql-workbench-db-v1`.
 
-## Hotel Warehouse model and learning scenarios
+## Hotel model and learning scenarios
+
+The guest model separates booking customers from guests: one customer books a
+reservation at a hotel, and multiple guests can be linked to it. Examples list
+checked-in guests, customers and their reservations, customers and guests
+without reservations, and guest counts. Checked-in means the stored status,
+not the current date. Seed dates are fictional ISO dates; the ordering check
+does not validate their format or calendar validity.
+
+Existing Hotel Warehouse saves migrate in place when the mode is opened,
+preserving warehouse data and adding fictional customers and guests. Sample
+reservations are added only for original, unchanged sample hotels; if those
+hotels have been changed or deleted, related sample reservations are omitted.
+Resetting the Hotel mode restores the complete new dataset.
 
 The fictional dataset separates hotels and storage locations from suppliers,
 supplies, inventory snapshots, purchase orders, purchase lines and stock
@@ -74,13 +88,14 @@ without orders. Outstanding quantities count receipt movements on ordered lines;
 purchase totals exclude taxes and shipping. Aggregate receipts separately from
 purchase lines to avoid multiplying order totals.
 
-**This is an offline SQL learning model, not a warehouse management service.**
+**This is an offline SQL learning model, not a hotel or warehouse management service.**
 Inventory is an independent snapshot, and the sample movements are not a
 complete ledger for rebuilding balances. SQL edits do not automatically update
 stock, prevent over-receipt or negative logical balances, enforce purchasing
-workflow, guarantee immutable snapshots or provide access control. Real systems
-need atomic stock updates, reconciliation, authorization and audit controls.
-Do not enter real supplier or personal information.
+workflow, guarantee immutable snapshots, enforce room availability or provide
+access control. Real systems need atomic stock and booking updates,
+reconciliation, authorization, privacy and audit controls. Do not enter real
+guest, customer, supplier or other personal information.
 
 ## Dropship Warehouse model and learning scenarios
 
