@@ -129,13 +129,19 @@ ORDER BY tx_date DESC;`],
   const storageKeys = {
     bank: "bank-sql-workbench-db-v1",
     ecommerce: "ecommerce-sql-workbench-db-v1",
+    gambling: "gambling-sql-workbench-db-v1",
+  };
+  const datasets = {
+    bank: { schemaSql, seedRows, examples },
+    ecommerce: EcommerceDataset,
+    gambling: GamblingDataset,
   };
   let mode = "bank";
   let db;
   let tables = [];
 
   function makeDatabase(selectedMode = mode) {
-    const dataset = selectedMode === "ecommerce" ? EcommerceDataset : { schemaSql, seedRows };
+    const dataset = datasets[selectedMode];
     const database = new SQL.Database();
     try {
       database.run(dataset.schemaSql);
@@ -171,7 +177,7 @@ ORDER BY tx_date DESC;`],
     try {
       database.run("PRAGMA foreign_keys = ON");
       const names = database.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")[0];
-      const expected = Object.keys(selectedMode === "ecommerce" ? EcommerceDataset.seedRows : seedRows);
+      const expected = Object.keys(datasets[selectedMode].seedRows);
       if (!names || names.values.length !== expected.length ||
           !expected.every((name) => names.values.some(([saved]) => saved === name))) {
         throw new Error("Saved database does not match this workbench's schema.");
@@ -471,16 +477,19 @@ ORDER BY tx_date DESC;`],
 
   function renderMode() {
     const commerce = mode === "ecommerce";
-    const title = commerce ? "E-commerce SQL Workbench" : "Bank SQL Workbench";
+    const gambling = mode === "gambling";
+    const title = gambling ? "Online Gambling SQL Workbench"
+      : commerce ? "E-commerce SQL Workbench" : "Bank SQL Workbench";
     document.getElementById("workbench-title").textContent = title;
     document.title = title;
     document.getElementById("commerce-principles").hidden = !commerce;
-    sqlBox.placeholder = commerce ? "SELECT * FROM orders;" : "SELECT * FROM accounts;";
-    document.getElementById("b-where").placeholder = commerce ? "e.g. price_cents > 1000" : "e.g. balance > 1000";
-    document.getElementById("b-order").placeholder = commerce ? "e.g. price_cents DESC" : "e.g. balance DESC";
+    document.getElementById("gambling-principles").hidden = !gambling;
+    sqlBox.placeholder = gambling ? "SELECT * FROM bets;" : commerce ? "SELECT * FROM orders;" : "SELECT * FROM accounts;";
+    document.getElementById("b-where").placeholder = gambling ? "e.g. stake_cents > 1000" : commerce ? "e.g. price_cents > 1000" : "e.g. balance > 1000";
+    document.getElementById("b-order").placeholder = gambling ? "e.g. stake_cents DESC" : commerce ? "e.g. price_cents DESC" : "e.g. balance DESC";
     const examplesBox = document.getElementById("examples");
     examplesBox.replaceChildren();
-    (commerce ? EcommerceDataset.examples : examples).forEach(([label, sql]) => {
+    datasets[mode].examples.forEach(([label, sql]) => {
       const item = el("li");
       const button = el("button", label, "link");
       button.type = "button";
@@ -492,13 +501,15 @@ ORDER BY tx_date DESC;`],
       examplesBox.appendChild(item);
     });
     joinGuide.replaceChildren(...Array.from(bankJoinGuide.childNodes, (node) => node.cloneNode(true)));
-    if (commerce) {
+    if (commerce || gambling) {
       joinGuide.replaceChildren();
       const heading = el("h2", "Join knowledge");
       heading.id = "join-guide-title";
       joinGuide.appendChild(heading);
-      joinGuide.appendChild(el("p", "Try these joins with the e-commerce dataset. One-to-many joins can multiply rows: aggregate order lines and payments separately before reconciling totals."));
-      EcommerceDataset.joins.forEach(([label, description, sql]) => {
+      joinGuide.appendChild(el("p", commerce
+        ? "Try these joins with the e-commerce dataset. One-to-many joins can multiply rows: aggregate order lines and payments separately before reconciling totals."
+        : "Try these joins with the online gambling dataset. One-to-many joins can multiply rows: aggregate wallet entries before reconciling settlements."));
+      datasets[mode].joins.forEach(([label, description, sql]) => {
         const details = el("details");
         details.appendChild(el("summary", label));
         details.appendChild(el("p", description));

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice SQL with mock banking and e-commerce databases in your browser.">
-  <title>SQL Workbench | Bank and E-commerce</title>
+  <meta name="description" content="Practice SQL with mock banking, e-commerce and online gambling databases in your browser.">
+  <title>SQL Workbench</title>
   <link rel="icon" href="./favicon.svg?v=database-1" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=workbench-2">
 </head>
@@ -16,6 +16,7 @@
       <select id="mode" disabled>
         <option value="bank">Bank</option>
         <option value="ecommerce">E-commerce</option>
+        <option value="gambling">Online gambling</option>
       </select>
       <label for="role">Demo role</label>
       <select id="role" aria-label="Demo role">
@@ -41,6 +42,22 @@
         automatically reserve stock, capture payments, calculate taxes or enforce lifecycle
         transitions. Production checkout needs server-side transactions, concurrency control
         and provider event reconciliation. No real payment or personal data belongs here.</p>
+    </section>
+    <section class="card" id="gambling-principles" hidden>
+      <h2>Online gambling data principles</h2>
+      <p>Fictional players, currency-specific wallets, games, rounds, bets,
+        settlements and wallet entries are related but separate records.
+        Amounts use integer minor units with an explicit wallet currency;
+        balances are calculated from credits and debits, not a stored balance.</p>
+      <p>Player controls record a deposit limit and optional self-exclusion.
+        Bets without settlements are pending. Unique references and keys help
+        identify operations; foreign keys and checks guard basic data integrity.</p>
+      <p class="muted">This is an offline SQL learning dataset, not a gambling
+        service. Demo writes do not enforce age or identity checks, limits,
+        self-exclusion, wallet balances, bet placement or settlement workflows.
+        Production systems require server-side safeguards, transactional and
+        tamper-resistant ledgers, auditing and jurisdiction-specific compliance.
+        Do not enter real personal or payment information.</p>
     </section>
     <div class="layout" id="workbench" data-is-admin="false">
       <aside class="card sidebar">
@@ -157,6 +174,7 @@ FULL OUTER JOIN loans l
   <script src="./database-storage.js?v=workbench-2"></script>
   <script src="./select-builder.js"></script>
   <script src="./ecommerce.js?v=workbench-2"></script>
-  <script src="./app.js?v=workbench-2"></script>
+  <script src="./gambling.js?v=workbench-3"></script>
+  <script src="./app.js?v=workbench-3"></script>
 </body>
 </html>

@@ -1,18 +1,21 @@
 # SQL Interpreter
 
-## Bank and E-commerce SQL Workbenches
+## Bank, E-commerce and Online Gambling SQL Workbenches
 
-A static, browser-only SQL learning demo with mock banking and e-commerce databases. It runs
+A static, browser-only SQL learning demo with mock banking, e-commerce and
+online gambling databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
 ## Features
 
-- A **Workbench** selector switches between Bank and E-commerce without
+- A **Workbench** selector switches between all three modes without
   sharing data. Bank retains its five pre-filled tables: `branches`, `customers`,
   `accounts`, `transactions`, and `loans`
 - E-commerce has eight pre-filled tables: `customers`, `categories`, `products`,
   `inventory`, `orders`, `order_items`, `payments`, and `shipments`
+- Online gambling has eight pre-filled tables: `players`, `wallets`, `games`,
+  `rounds`, `bets`, `settlements`, `wallet_entries`, and `player_controls`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -36,7 +39,31 @@ role remains selected. The page initially opens in Bank mode.
 
 The admin reset button restores the selected mode's sample data and removes
 only its saved copy. Existing Bank databases continue using
-`bank-sql-workbench-db-v1`; E-commerce uses `ecommerce-sql-workbench-db-v1`.
+`bank-sql-workbench-db-v1`; E-commerce uses `ecommerce-sql-workbench-db-v1`,
+and Online gambling uses `gambling-sql-workbench-db-v1`.
+
+## Online gambling model and learning scenarios
+
+The fictional dataset separates players, currency-specific wallets, games,
+rounds, bets, settlement outcomes and wallet entries. A bet without a settlement
+is pending. Entries record positive integer minor-unit amounts and an explicit
+credit/debit direction; examples derive balances from entries and group
+settlements by currency rather than adding different currencies. Reconciliation
+aggregates payout entries per bet before comparing them with settlements.
+
+Unique references, foreign keys, checks and indexes illustrate basic integrity.
+Player controls include a daily deposit limit with a currency and a
+self-exclusion-until timestamp. Other example queries show pending bets,
+verification states and games without bets. Records and identifiers are fictional;
+do not enter real personal or payment information.
+
+**This is an offline SQL learning model, not an actual gambling system.** The
+demo does not process payments or wagers, enforce age or identity checks,
+deposit limits or self-exclusion, prevent negative balances, automatically
+create matching ledger entries, or enforce lifecycle transitions. Direct SQL
+edits can make related records inconsistent. Real regulated systems need
+transactional, tamper-resistant ledgers, concurrency control, server-side
+safeguards, auditing, and jurisdiction-specific legal and compliance review.
 
 ## E-commerce model and learning scenarios
 
@@ -110,8 +137,8 @@ disables schema changes and other command types.
 
 ## Tests
 
-The SQL policy, query builder, browser persistence and e-commerce data constraints
-and sample queries have Node.js tests:
+The SQL policy, query builder, browser persistence, data constraints and sample
+queries have Node.js tests:
 
 ```bash
 npm ci
