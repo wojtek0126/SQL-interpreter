@@ -135,6 +135,7 @@ ORDER BY tx_date DESC;`],
     holidays: "holidays-sql-workbench-db-v1",
     dropship: "dropship-sql-workbench-db-v1",
     hotelWarehouse: "hotel-warehouse-sql-workbench-db-v1",
+    funeral: "funeral-sql-workbench-db-v1",
   };
   const datasets = {
     bank: { schemaSql, seedRows, examples },
@@ -145,6 +146,7 @@ ORDER BY tx_date DESC;`],
     holidays: HolidaysDataset,
     dropship: DropshipDataset,
     hotelWarehouse: HotelWarehouseDataset,
+    funeral: FuneralDataset,
   };
   let mode = "bank";
   let db;
@@ -501,6 +503,7 @@ ORDER BY tx_date DESC;`],
     const holidays = mode === "holidays";
     const dropship = mode === "dropship";
     const hotelWarehouse = mode === "hotelWarehouse";
+    const funeral = mode === "funeral";
     const settings = {
       bank: ["Bank SQL Workbench", "accounts", "balance", "banking"],
       ecommerce: ["E-commerce SQL Workbench", "orders", "price_cents", "e-commerce"],
@@ -510,6 +513,7 @@ ORDER BY tx_date DESC;`],
       holidays: ["Holidays SQL Workbench", "reservations", "reservation_id", "holidays"],
       dropship: ["Dropship Warehouse SQL Workbench", "inventory", "inventory_id", "dropship warehouse"],
       hotelWarehouse: ["Hotel SQL Workbench", "reservations", "reservation_id", "hotel"],
+      funeral: ["Funeral Home SQL Workbench", "cases", "case_id", "funeral home"],
     };
     const [title, sampleTable, sampleColumn, label] = settings[mode];
     document.getElementById("workbench-title").textContent = title;
@@ -521,8 +525,9 @@ ORDER BY tx_date DESC;`],
     document.getElementById("holidays-principles").hidden = !holidays;
     document.getElementById("dropship-principles").hidden = !dropship;
     document.getElementById("hotel-warehouse-principles").hidden = !hotelWarehouse;
+    document.getElementById("funeral-principles").hidden = !funeral;
     sqlBox.placeholder = `SELECT * FROM ${sampleTable};`;
-    document.getElementById("b-where").placeholder = `e.g. ${sampleColumn} > ${hospital || gym || holidays || dropship || hotelWarehouse ? 1 : 1000}`;
+    document.getElementById("b-where").placeholder = `e.g. ${sampleColumn} > ${hospital || gym || holidays || dropship || hotelWarehouse || funeral ? 1 : 1000}`;
     document.getElementById("b-order").placeholder = `e.g. ${sampleColumn} DESC`;
     const examplesBox = document.getElementById("examples");
     examplesBox.replaceChildren();
@@ -555,7 +560,9 @@ ORDER BY tx_date DESC;`],
                 ? "aggregate reserved rooms and payments separately when reporting reservations"
                 : dropship
                   ? "aggregate shipments by order line before calculating order totals"
-                  : "aggregate receipts by purchase line and guests by reservation separately";
+                  : hotelWarehouse
+                    ? "aggregate receipts by purchase line and guests by reservation separately"
+                    : "aggregate service selections and payments separately by case";
       joinGuide.appendChild(el("p", `Try these joins with the ${label} dataset. One-to-many joins can multiply rows: ${guidance}.`));
       datasets[mode].joins.forEach(([label, description, sql]) => {
         const details = el("details");

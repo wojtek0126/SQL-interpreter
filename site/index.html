@@ -22,6 +22,7 @@
         <option value="holidays">Holidays</option>
         <option value="dropship">Dropship warehouse</option>
         <option value="hotelWarehouse">Hotel</option>
+        <option value="funeral">Funeral home</option>
       </select>
       <label for="role">Demo role</label>
       <select id="role" aria-label="Demo role">
@@ -136,6 +137,19 @@
         warehouse management system. Edits do not enforce room availability,
         automatically update stock, prevent over-receipt or provide access control.
         Do not enter real guest, customer or supplier information.</p>
+    </section>
+    <section class="card" id="funeral-principles" hidden>
+      <h2>Funeral home data principles</h2>
+      <p>Fictional homes, arranging clients, deceased people, cases, services,
+        service selections and payment attempts are separate related entities.
+        Service selections snapshot the name, price and currency.</p>
+      <p>Money uses integer minor units with an explicit currency. Service
+        totals exclude cancelled selections; paid totals are not net revenue
+        and do not subtract refunded entries.</p>
+      <p class="muted">This is an offline SQL learning dataset, not a funeral
+        management service. It does not provide privacy, access control,
+        legal compliance, scheduling or payment processing. Do not enter real
+        personal, financial or other sensitive information.</p>
     </section>
     <div class="layout" id="workbench" data-is-admin="false">
       <aside class="card sidebar">
@@ -258,6 +272,7 @@ FULL OUTER JOIN loans l
   <script src="./holidays.js?v=workbench-6"></script>
   <script src="./dropship.js?v=workbench-7"></script>
   <script src="./hotel-warehouse.js?v=workbench-9"></script>
-  <script src="./app.js?v=workbench-9"></script>
+  <script src="./funeral.js?v=workbench-10"></script>
+  <script src="./app.js?v=workbench-10"></script>
 </body>
 </html>

@@ -3,14 +3,14 @@
 ## SQL Workbench modes
 
 A static, browser-only SQL learning demo with mock banking, e-commerce,
-online gambling, hospital, gym, holiday booking, dropship warehouse and hotel
-databases. It runs
+online gambling, hospital, gym, holiday booking, dropship warehouse, hotel and
+funeral home databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
 ## Features
 
-- A **Workbench** selector switches between all eight modes without
+- A **Workbench** selector switches between all nine modes without
   sharing data. Bank retains its five pre-filled tables: `branches`, `customers`,
   `accounts`, `transactions`, and `loans`
 - E-commerce has eight pre-filled tables: `customers`, `categories`, `products`,
@@ -29,6 +29,8 @@ server, database service, account, or external runtime CDN is needed.
 - Hotel has twelve pre-filled tables: `hotels`, `warehouses`, `suppliers`,
   `supplies`, `inventory`, `purchase_orders`, `purchase_items`, `stock_movements`,
   `customers`, `guests`, `reservations`, and `reservation_guests`
+- Funeral Home has seven pre-filled tables: `funeral_homes`, `clients`, `deceased`,
+  `cases`, `services`, `case_services`, and `payments`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -56,8 +58,34 @@ only its saved copy. Existing Bank databases continue using
 Online gambling uses `gambling-sql-workbench-db-v1`, Hospital uses
 `hospital-sql-workbench-db-v1`, Gym uses `gym-sql-workbench-db-v1`,
 Holidays uses `holidays-sql-workbench-db-v1`, Dropship Warehouse uses
-`dropship-sql-workbench-db-v1`, and Hotel uses the previous Hotel Warehouse key
-`hotel-warehouse-sql-workbench-db-v1`.
+`dropship-sql-workbench-db-v1`, Hotel uses the previous Hotel Warehouse key
+`hotel-warehouse-sql-workbench-db-v1`, and Funeral Home uses
+`funeral-sql-workbench-db-v1`.
+
+## Funeral Home model and learning scenarios
+
+The fictional dataset separates funeral homes, arranging clients and deceased
+people from cases, service catalog entries, case service selections and payment
+attempts. A case refers to one client, one person and one home; the simplified
+model allows one case per person. Service selections snapshot the service name,
+unit price and currency. Prices and payments use integer minor units and explicit
+currencies. Unique references, foreign keys, checks and indexes illustrate
+relational integrity.
+
+Examples show open cases, clients without cases, cases without non-cancelled
+services, planned services with scheduled times, service totals, paid amounts
+and historical prices. Open and planned refer to stored statuses, not current
+dates. Service totals exclude cancelled cases and selections, and do not include
+taxes or additional fees. Paid amounts are not net revenue and do not subtract
+refunded entries. Aggregate services and payments separately to avoid multiplying
+totals when a case has several of each.
+
+**This is an offline SQL learning model, not a funeral management service.**
+SQL edits do not enforce legal or consent requirements, service scheduling,
+payment processing, immutable snapshots, workflow transitions, privacy or
+access control. Real systems need appropriate authorization, security,
+regulatory safeguards and payment reconciliation. Do not enter real personal,
+financial or other sensitive information.
 
 ## Hotel model and learning scenarios
 
