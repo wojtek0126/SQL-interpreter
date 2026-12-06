@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice SQL with mock banking, e-commerce, gambling, hospital, gym, holiday booking and dropship warehouse databases in your browser.">
+  <meta name="description" content="Practice SQL with fictional banking, commerce, gambling, hospital, gym, travel and warehouse databases in your browser.">
   <title>SQL Workbench</title>
   <link rel="icon" href="./favicon.svg?v=database-1" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=workbench-2">
@@ -21,6 +21,7 @@
         <option value="gym">Gym</option>
         <option value="holidays">Holidays</option>
         <option value="dropship">Dropship warehouse</option>
+        <option value="hotelWarehouse">Hotel warehouse</option>
       </select>
       <label for="role">Demo role</label>
       <select id="role" aria-label="Demo role">
@@ -117,6 +118,20 @@
         warehouse management system. Edits do not sync suppliers, reserve or
         decrement stock, prevent over-fulfillment, validate workflow transitions
         or protect personal data. Do not enter real customer information.</p>
+    </section>
+    <section class="card" id="hotel-warehouse-principles" hidden>
+      <h2>Hotel warehouse data principles</h2>
+      <p>Fictional hotels, warehouses, suppliers, supplies, inventory, purchase
+        orders, purchase lines and stock movements illustrate purchasing and
+        hotel supply management. Purchase lines snapshot the supply name and
+        unit cost in integer minor units with an explicit currency.</p>
+      <p>Stock quantities are independent snapshots. Receipt movements can be
+        split across deliveries; issued and adjustment movements are separate.
+        Sample movements are not a complete ledger for rebuilding stock.</p>
+      <p class="muted">This is an offline SQL learning dataset, not a warehouse
+        management system. Edits do not automatically update stock, prevent
+        over-receipt or enforce purchasing workflows and access control. Do not
+        enter real supplier or personal information.</p>
     </section>
     <div class="layout" id="workbench" data-is-admin="false">
       <aside class="card sidebar">
@@ -238,6 +253,7 @@ FULL OUTER JOIN loans l
   <script src="./gym.js?v=workbench-5"></script>
   <script src="./holidays.js?v=workbench-6"></script>
   <script src="./dropship.js?v=workbench-7"></script>
-  <script src="./app.js?v=workbench-7"></script>
+  <script src="./hotel-warehouse.js?v=workbench-8"></script>
+  <script src="./app.js?v=workbench-8"></script>
 </body>
 </html>

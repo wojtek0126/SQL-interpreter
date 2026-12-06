@@ -1,15 +1,16 @@
 # SQL Interpreter
 
-## Bank, E-commerce, Online Gambling, Hospital, Gym, Holidays and Dropship Warehouse SQL Workbenches
+## SQL Workbench modes
 
 A static, browser-only SQL learning demo with mock banking, e-commerce,
-online gambling, hospital, gym, holiday booking and dropship warehouse databases. It runs
+online gambling, hospital, gym, holiday booking, dropship warehouse and hotel
+warehouse databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
 ## Features
 
-- A **Workbench** selector switches between all seven modes without
+- A **Workbench** selector switches between all eight modes without
   sharing data. Bank retains its five pre-filled tables: `branches`, `customers`,
   `accounts`, `transactions`, and `loans`
 - E-commerce has eight pre-filled tables: `customers`, `categories`, `products`,
@@ -25,6 +26,8 @@ server, database service, account, or external runtime CDN is needed.
   `room_types`, `travelers`, `reservations`, `reservation_rooms`, and `payments`
 - Dropship Warehouse has eight pre-filled tables: `suppliers`, `warehouses`,
   `products`, `inventory`, `customers`, `orders`, `order_items`, and `shipments`
+- Hotel Warehouse has eight pre-filled tables: `hotels`, `warehouses`, `suppliers`,
+  `supplies`, `inventory`, `purchase_orders`, `purchase_items`, and `stock_movements`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -50,9 +53,34 @@ The admin reset button restores the selected mode's sample data and removes
 only its saved copy. Existing Bank databases continue using
 `bank-sql-workbench-db-v1`; E-commerce uses `ecommerce-sql-workbench-db-v1`,
 Online gambling uses `gambling-sql-workbench-db-v1`, Hospital uses
-`hospital-sql-workbench-db-v1`, Gym uses `gym-sql-workbench-db-v1`, and
-Holidays uses `holidays-sql-workbench-db-v1`, and Dropship Warehouse uses
-`dropship-sql-workbench-db-v1`.
+`hospital-sql-workbench-db-v1`, Gym uses `gym-sql-workbench-db-v1`,
+Holidays uses `holidays-sql-workbench-db-v1`, Dropship Warehouse uses
+`dropship-sql-workbench-db-v1`, and Hotel Warehouse uses
+`hotel-warehouse-sql-workbench-db-v1`.
+
+## Hotel Warehouse model and learning scenarios
+
+The fictional dataset separates hotels and storage locations from suppliers,
+supplies, inventory snapshots, purchase orders, purchase lines and stock
+movements. Purchase lines snapshot supply name, unit cost and currency; costs
+use integer minor units. A receipt can be split across movements and must
+refer to the same inventory item as its purchase line. Composite foreign keys
+also keep purchase orders and their inventory lines in the same warehouse.
+Unique references, checks and indexes illustrate relational integrity.
+
+Examples show reorder alerts, active supplies without inventory, outstanding
+purchase quantities, purchase totals by currency, supplies issued and suppliers
+without orders. Outstanding quantities count receipt movements on ordered lines;
+purchase totals exclude taxes and shipping. Aggregate receipts separately from
+purchase lines to avoid multiplying order totals.
+
+**This is an offline SQL learning model, not a warehouse management service.**
+Inventory is an independent snapshot, and the sample movements are not a
+complete ledger for rebuilding balances. SQL edits do not automatically update
+stock, prevent over-receipt or negative logical balances, enforce purchasing
+workflow, guarantee immutable snapshots or provide access control. Real systems
+need atomic stock updates, reconciliation, authorization and audit controls.
+Do not enter real supplier or personal information.
 
 ## Dropship Warehouse model and learning scenarios
 
