@@ -133,6 +133,7 @@ ORDER BY tx_date DESC;`],
     hospital: "hospital-sql-workbench-db-v1",
     gym: "gym-sql-workbench-db-v1",
     holidays: "holidays-sql-workbench-db-v1",
+    dropship: "dropship-sql-workbench-db-v1",
   };
   const datasets = {
     bank: { schemaSql, seedRows, examples },
@@ -141,6 +142,7 @@ ORDER BY tx_date DESC;`],
     hospital: HospitalDataset,
     gym: GymDataset,
     holidays: HolidaysDataset,
+    dropship: DropshipDataset,
   };
   let mode = "bank";
   let db;
@@ -487,6 +489,7 @@ ORDER BY tx_date DESC;`],
     const hospital = mode === "hospital";
     const gym = mode === "gym";
     const holidays = mode === "holidays";
+    const dropship = mode === "dropship";
     const settings = {
       bank: ["Bank SQL Workbench", "accounts", "balance", "banking"],
       ecommerce: ["E-commerce SQL Workbench", "orders", "price_cents", "e-commerce"],
@@ -494,6 +497,7 @@ ORDER BY tx_date DESC;`],
       hospital: ["Hospital SQL Workbench", "patients", "patient_id", "hospital"],
       gym: ["Gym SQL Workbench", "members", "member_id", "gym"],
       holidays: ["Holidays SQL Workbench", "reservations", "reservation_id", "holidays"],
+      dropship: ["Dropship Warehouse SQL Workbench", "inventory", "inventory_id", "dropship warehouse"],
     };
     const [title, sampleTable, sampleColumn, label] = settings[mode];
     document.getElementById("workbench-title").textContent = title;
@@ -503,8 +507,9 @@ ORDER BY tx_date DESC;`],
     document.getElementById("hospital-principles").hidden = !hospital;
     document.getElementById("gym-principles").hidden = !gym;
     document.getElementById("holidays-principles").hidden = !holidays;
+    document.getElementById("dropship-principles").hidden = !dropship;
     sqlBox.placeholder = `SELECT * FROM ${sampleTable};`;
-    document.getElementById("b-where").placeholder = `e.g. ${sampleColumn} > ${hospital || gym || holidays ? 1 : 1000}`;
+    document.getElementById("b-where").placeholder = `e.g. ${sampleColumn} > ${hospital || gym || holidays || dropship ? 1 : 1000}`;
     document.getElementById("b-order").placeholder = `e.g. ${sampleColumn} DESC`;
     const examplesBox = document.getElementById("examples");
     examplesBox.replaceChildren();
@@ -533,7 +538,9 @@ ORDER BY tx_date DESC;`],
             ? "aggregate diagnoses and medication orders separately when counting encounters"
             : gym
               ? "aggregate bookings and payments separately when reporting memberships"
-              : "aggregate reserved rooms and payments separately when reporting reservations";
+              : holidays
+                ? "aggregate reserved rooms and payments separately when reporting reservations"
+                : "aggregate shipments by order line before calculating order totals";
       joinGuide.appendChild(el("p", `Try these joins with the ${label} dataset. One-to-many joins can multiply rows: ${guidance}.`));
       datasets[mode].joins.forEach(([label, description, sql]) => {
         const details = el("details");

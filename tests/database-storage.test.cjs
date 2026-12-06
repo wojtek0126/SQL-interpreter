@@ -58,12 +58,14 @@ test("workbench databases save, restore and reset independently", () => {
   const hospitalBytes = Uint8Array.from([7, 8]);
   const gymBytes = Uint8Array.from([9, 10]);
   const holidaysBytes = Uint8Array.from([11, 12]);
+  const dropshipBytes = Uint8Array.from([13, 14]);
   save({ export: () => bankBytes }, storage);
   save({ export: () => commerceBytes }, storage, "ecommerce-sql-workbench-db-v1");
   save({ export: () => gamblingBytes }, storage, "gambling-sql-workbench-db-v1");
   save({ export: () => hospitalBytes }, storage, "hospital-sql-workbench-db-v1");
   save({ export: () => gymBytes }, storage, "gym-sql-workbench-db-v1");
   save({ export: () => holidaysBytes }, storage, "holidays-sql-workbench-db-v1");
+  save({ export: () => dropshipBytes }, storage, "dropship-sql-workbench-db-v1");
   const SQL = { Database: class { constructor(bytes) { this.bytes = bytes; } } };
   const noSeed = () => assert.fail("must restore saved data");
   assert.deepEqual(load(SQL, storage, noSeed).bytes, bankBytes);
@@ -72,6 +74,11 @@ test("workbench databases save, restore and reset independently", () => {
   assert.deepEqual(load(SQL, storage, noSeed, "hospital-sql-workbench-db-v1").bytes, hospitalBytes);
   assert.deepEqual(load(SQL, storage, noSeed, "gym-sql-workbench-db-v1").bytes, gymBytes);
   assert.deepEqual(load(SQL, storage, noSeed, "holidays-sql-workbench-db-v1").bytes, holidaysBytes);
+  assert.deepEqual(load(SQL, storage, noSeed, "dropship-sql-workbench-db-v1").bytes, dropshipBytes);
+  clear(storage, "dropship-sql-workbench-db-v1");
+  assert.deepEqual(load(SQL, storage, noSeed, "holidays-sql-workbench-db-v1").bytes, holidaysBytes);
+  assert.deepEqual(load(SQL, storage, noSeed, "gym-sql-workbench-db-v1").bytes, gymBytes);
+  assert.equal(load(SQL, storage, () => "fresh dropship", "dropship-sql-workbench-db-v1"), "fresh dropship");
   clear(storage, "holidays-sql-workbench-db-v1");
   assert.deepEqual(load(SQL, storage, noSeed, "gym-sql-workbench-db-v1").bytes, gymBytes);
   assert.deepEqual(load(SQL, storage, noSeed, "hospital-sql-workbench-db-v1").bytes, hospitalBytes);

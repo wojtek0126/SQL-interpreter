@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice SQL with mock banking, e-commerce, gambling, hospital, gym and holiday booking databases in your browser.">
+  <meta name="description" content="Practice SQL with mock banking, e-commerce, gambling, hospital, gym, holiday booking and dropship warehouse databases in your browser.">
   <title>SQL Workbench</title>
   <link rel="icon" href="./favicon.svg?v=database-1" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=workbench-2">
@@ -20,6 +20,7 @@
         <option value="hospital">Hospital</option>
         <option value="gym">Gym</option>
         <option value="holidays">Holidays</option>
+        <option value="dropship">Dropship warehouse</option>
       </select>
       <label for="role">Demo role</label>
       <select id="role" aria-label="Demo role">
@@ -103,6 +104,19 @@
       <p class="muted">This is an offline learning dataset, not a booking service.
         SQL edits do not enforce inventory, prevent overlapping bookings, process
         payments or protect personal data. Do not enter real traveler or payment information.</p>
+    </section>
+    <section class="card" id="dropship-principles" hidden>
+      <h2>Dropship warehouse data principles</h2>
+      <p>Fictional suppliers own warehouses with product stock snapshots. Customer
+        order lines capture purchase prices, while separate shipment records
+        represent split fulfillment from supplier inventory.</p>
+      <p>Stock is a supplier-reported snapshot, not a live reservation.
+        Pending, shipped and delivered shipments count as assigned; cancelled
+        shipments do not. Money uses integer minor units with an explicit currency.</p>
+      <p class="muted">This is an offline SQL learning dataset, not an order or
+        warehouse management system. Edits do not sync suppliers, reserve or
+        decrement stock, prevent over-fulfillment, validate workflow transitions
+        or protect personal data. Do not enter real customer information.</p>
     </section>
     <div class="layout" id="workbench" data-is-admin="false">
       <aside class="card sidebar">
@@ -223,6 +237,7 @@ FULL OUTER JOIN loans l
   <script src="./hospital.js?v=workbench-4"></script>
   <script src="./gym.js?v=workbench-5"></script>
   <script src="./holidays.js?v=workbench-6"></script>
-  <script src="./app.js?v=workbench-6"></script>
+  <script src="./dropship.js?v=workbench-7"></script>
+  <script src="./app.js?v=workbench-7"></script>
 </body>
 </html>

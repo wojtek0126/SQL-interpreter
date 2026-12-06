@@ -1,15 +1,15 @@
 # SQL Interpreter
 
-## Bank, E-commerce, Online Gambling, Hospital, Gym and Holidays SQL Workbenches
+## Bank, E-commerce, Online Gambling, Hospital, Gym, Holidays and Dropship Warehouse SQL Workbenches
 
 A static, browser-only SQL learning demo with mock banking, e-commerce,
-online gambling, hospital, gym and holiday booking databases. It runs
+online gambling, hospital, gym, holiday booking and dropship warehouse databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
 ## Features
 
-- A **Workbench** selector switches between all six modes without
+- A **Workbench** selector switches between all seven modes without
   sharing data. Bank retains its five pre-filled tables: `branches`, `customers`,
   `accounts`, `transactions`, and `loans`
 - E-commerce has eight pre-filled tables: `customers`, `categories`, `products`,
@@ -23,6 +23,8 @@ server, database service, account, or external runtime CDN is needed.
   `memberships`, `classes`, `class_sessions`, `bookings`, `visits`, and `payments`
 - Holidays has seven pre-filled tables: `destinations`, `accommodations`,
   `room_types`, `travelers`, `reservations`, `reservation_rooms`, and `payments`
+- Dropship Warehouse has eight pre-filled tables: `suppliers`, `warehouses`,
+  `products`, `inventory`, `customers`, `orders`, `order_items`, and `shipments`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -49,7 +51,33 @@ only its saved copy. Existing Bank databases continue using
 `bank-sql-workbench-db-v1`; E-commerce uses `ecommerce-sql-workbench-db-v1`,
 Online gambling uses `gambling-sql-workbench-db-v1`, Hospital uses
 `hospital-sql-workbench-db-v1`, Gym uses `gym-sql-workbench-db-v1`, and
-Holidays uses `holidays-sql-workbench-db-v1`.
+Holidays uses `holidays-sql-workbench-db-v1`, and Dropship Warehouse uses
+`dropship-sql-workbench-db-v1`.
+
+## Dropship Warehouse model and learning scenarios
+
+The fictional dataset separates suppliers and their warehouses from products,
+supplier-reported warehouse stock, customers, orders, order lines and shipments.
+Multiple suppliers can stock the same product. Shipments refer to a single order
+line and a warehouse inventory record for the same product, allowing split
+fulfillment. Order lines snapshot the SKU, name, unit price and currency.
+Prices and supplier costs use integer minor units and explicit currencies.
+Foreign keys, unique references, checks and indexes illustrate data integrity.
+
+Examples show warehouse stock, active products without active supplier stock,
+assigned and unassigned order quantities, merchandise totals, customers without
+orders and historical prices. Assigned quantities include pending, shipped and
+delivered shipments, not cancelled shipments; they are not a count of delivered
+units. Order totals exclude shipping, taxes, returns and payments. Aggregate
+shipments separately before calculating order totals to avoid multiplying lines.
+
+**This is an offline SQL learning model, not a warehouse management service.**
+Inventory is a snapshot, potentially stale; direct edits do not sync suppliers,
+reserve or decrement stock, prevent over-fulfillment, enforce order or shipment
+workflow transitions, validate currency reconciliation, or protect personal
+data. Production systems need authenticated supplier integration, atomic stock
+allocation, reconciliation and privacy controls. Do not enter real customer
+or payment information.
 
 ## Holidays model and learning scenarios
 
