@@ -130,11 +130,13 @@ ORDER BY tx_date DESC;`],
     bank: "bank-sql-workbench-db-v1",
     ecommerce: "ecommerce-sql-workbench-db-v1",
     gambling: "gambling-sql-workbench-db-v1",
+    hospital: "hospital-sql-workbench-db-v1",
   };
   const datasets = {
     bank: { schemaSql, seedRows, examples },
     ecommerce: EcommerceDataset,
     gambling: GamblingDataset,
+    hospital: HospitalDataset,
   };
   let mode = "bank";
   let db;
@@ -478,15 +480,22 @@ ORDER BY tx_date DESC;`],
   function renderMode() {
     const commerce = mode === "ecommerce";
     const gambling = mode === "gambling";
-    const title = gambling ? "Online Gambling SQL Workbench"
-      : commerce ? "E-commerce SQL Workbench" : "Bank SQL Workbench";
+    const hospital = mode === "hospital";
+    const settings = {
+      bank: ["Bank SQL Workbench", "accounts", "balance", "banking"],
+      ecommerce: ["E-commerce SQL Workbench", "orders", "price_cents", "e-commerce"],
+      gambling: ["Online Gambling SQL Workbench", "bets", "stake_cents", "online gambling"],
+      hospital: ["Hospital SQL Workbench", "patients", "patient_id", "hospital"],
+    };
+    const [title, sampleTable, sampleColumn, label] = settings[mode];
     document.getElementById("workbench-title").textContent = title;
     document.title = title;
     document.getElementById("commerce-principles").hidden = !commerce;
     document.getElementById("gambling-principles").hidden = !gambling;
-    sqlBox.placeholder = gambling ? "SELECT * FROM bets;" : commerce ? "SELECT * FROM orders;" : "SELECT * FROM accounts;";
-    document.getElementById("b-where").placeholder = gambling ? "e.g. stake_cents > 1000" : commerce ? "e.g. price_cents > 1000" : "e.g. balance > 1000";
-    document.getElementById("b-order").placeholder = gambling ? "e.g. stake_cents DESC" : commerce ? "e.g. price_cents DESC" : "e.g. balance DESC";
+    document.getElementById("hospital-principles").hidden = !hospital;
+    sqlBox.placeholder = `SELECT * FROM ${sampleTable};`;
+    document.getElementById("b-where").placeholder = `e.g. ${sampleColumn} > ${hospital ? 1 : 1000}`;
+    document.getElementById("b-order").placeholder = `e.g. ${sampleColumn} DESC`;
     const examplesBox = document.getElementById("examples");
     examplesBox.replaceChildren();
     datasets[mode].examples.forEach(([label, sql]) => {
@@ -501,14 +510,17 @@ ORDER BY tx_date DESC;`],
       examplesBox.appendChild(item);
     });
     joinGuide.replaceChildren(...Array.from(bankJoinGuide.childNodes, (node) => node.cloneNode(true)));
-    if (commerce || gambling) {
+    if (mode !== "bank") {
       joinGuide.replaceChildren();
       const heading = el("h2", "Join knowledge");
       heading.id = "join-guide-title";
       joinGuide.appendChild(heading);
-      joinGuide.appendChild(el("p", commerce
-        ? "Try these joins with the e-commerce dataset. One-to-many joins can multiply rows: aggregate order lines and payments separately before reconciling totals."
-        : "Try these joins with the online gambling dataset. One-to-many joins can multiply rows: aggregate wallet entries before reconciling settlements."));
+      const guidance = commerce
+        ? "aggregate order lines and payments separately before reconciling totals"
+        : gambling
+          ? "aggregate wallet entries before reconciling settlements"
+          : "aggregate diagnoses and medication orders separately when counting encounters";
+      joinGuide.appendChild(el("p", `Try these joins with the ${label} dataset. One-to-many joins can multiply rows: ${guidance}.`));
       datasets[mode].joins.forEach(([label, description, sql]) => {
         const details = el("details");
         details.appendChild(el("summary", label));

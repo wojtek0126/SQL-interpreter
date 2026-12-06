@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Practice SQL with mock banking, e-commerce and online gambling databases in your browser.">
+  <meta name="description" content="Practice SQL with mock banking, e-commerce, online gambling and hospital databases in your browser.">
   <title>SQL Workbench</title>
   <link rel="icon" href="./favicon.svg?v=database-1" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=workbench-2">
@@ -17,6 +17,7 @@
         <option value="bank">Bank</option>
         <option value="ecommerce">E-commerce</option>
         <option value="gambling">Online gambling</option>
+        <option value="hospital">Hospital</option>
       </select>
       <label for="role">Demo role</label>
       <select id="role" aria-label="Demo role">
@@ -58,6 +59,20 @@
         Production systems require server-side safeguards, transactional and
         tamper-resistant ledgers, auditing and jurisdiction-specific compliance.
         Do not enter real personal or payment information.</p>
+    </section>
+    <section class="card" id="hospital-principles" hidden>
+      <h2>Hospital data principles</h2>
+      <p>Fictional patients, providers, departments, appointments, encounters,
+        diagnosis codes and medication orders are separate related entities.
+        Identifiers, foreign keys, status checks and indexes support learning
+        about data integrity and reporting.</p>
+      <p>Appointments represent scheduled visits; encounters represent actual
+        care events and may be unplanned. Diagnoses can be linked to multiple
+        encounters. Medication codes and diagnoses in this demo are fictional.</p>
+      <p class="muted">This is an offline SQL learning dataset, not an electronic
+        health record or medical system. The demo does not enforce clinical
+        workflows, consent, patient privacy, access control or regulatory
+        compliance. Do not enter real patient information or use it for care.</p>
     </section>
     <div class="layout" id="workbench" data-is-admin="false">
       <aside class="card sidebar">
@@ -175,6 +190,7 @@ FULL OUTER JOIN loans l
   <script src="./select-builder.js"></script>
   <script src="./ecommerce.js?v=workbench-2"></script>
   <script src="./gambling.js?v=workbench-3"></script>
-  <script src="./app.js?v=workbench-3"></script>
+  <script src="./hospital.js?v=workbench-4"></script>
+  <script src="./app.js?v=workbench-4"></script>
 </body>
 </html>

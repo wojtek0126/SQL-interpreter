@@ -1,21 +1,24 @@
 # SQL Interpreter
 
-## Bank, E-commerce and Online Gambling SQL Workbenches
+## Bank, E-commerce, Online Gambling and Hospital SQL Workbenches
 
 A static, browser-only SQL learning demo with mock banking, e-commerce and
-online gambling databases. It runs
+online gambling and hospital databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
 ## Features
 
-- A **Workbench** selector switches between all three modes without
+- A **Workbench** selector switches between all four modes without
   sharing data. Bank retains its five pre-filled tables: `branches`, `customers`,
   `accounts`, `transactions`, and `loans`
 - E-commerce has eight pre-filled tables: `customers`, `categories`, `products`,
   `inventory`, `orders`, `order_items`, `payments`, and `shipments`
 - Online gambling has eight pre-filled tables: `players`, `wallets`, `games`,
   `rounds`, `bets`, `settlements`, `wallet_entries`, and `player_controls`
+- Hospital has eight pre-filled tables: `departments`, `providers`, `patients`,
+  `appointments`, `encounters`, `diagnosis_codes`, `encounter_diagnoses`, and
+  `medication_orders`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -40,7 +43,31 @@ role remains selected. The page initially opens in Bank mode.
 The admin reset button restores the selected mode's sample data and removes
 only its saved copy. Existing Bank databases continue using
 `bank-sql-workbench-db-v1`; E-commerce uses `ecommerce-sql-workbench-db-v1`,
-and Online gambling uses `gambling-sql-workbench-db-v1`.
+Online gambling uses `gambling-sql-workbench-db-v1`, and Hospital uses
+`hospital-sql-workbench-db-v1`.
+
+## Hospital model and learning scenarios
+
+The fictional dataset separates patients, providers and departments from
+appointments and encounters. Appointments represent scheduled visits;
+encounters represent actual care events and can be unplanned. A linking table
+allows multiple diagnosis codes per encounter. Medication orders refer to an
+encounter and ordering provider. Identifiers, foreign keys, status checks and
+indexes illustrate basic relational integrity; the seeded timestamps use a
+consistent UTC format for sorting.
+
+Examples cover provider schedules, patients without encounters, encounters in
+progress, diagnosis counts, open medication orders and encounter counts by
+department. One-to-many joins can multiply rows; aggregate related tables
+separately before combining totals.
+
+**This is an offline SQL learning model, not an electronic health record.**
+All patients, diagnoses, medications and other records are fictional. Do not
+enter real patient information or use this demo for medical decisions. It does
+not enforce clinical workflows, patient consent, privacy, access control,
+appointment conflicts, matching of linked patient/provider records, or
+regulatory compliance. Its browser-local storage and role switch are not
+appropriate for protected health information.
 
 ## Online gambling model and learning scenarios
 
