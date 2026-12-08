@@ -4,13 +4,13 @@
 
 A static, browser-only SQL learning demo with mock banking, e-commerce,
 online gambling, hospital, gym, holiday booking, dropship warehouse, hotel,
-funeral home, online appointment booking and restaurant databases. It runs
+funeral home, online appointment booking, restaurant and vending machine testing databases. It runs
 SQLite in WebAssembly and is designed to deploy to GitHub Pages; no Python
 server, database service, account, or external runtime CDN is needed.
 
 ## Features
 
-- A **Workbench** selector switches between all eleven modes without
+- A **Workbench** selector switches between all twelve modes without
   sharing data. Bank retains its five pre-filled tables: `branches`, `customers`,
   `accounts`, `transactions`, and `loans`
 - E-commerce has eight pre-filled tables: `customers`, `categories`, `products`,
@@ -35,6 +35,8 @@ server, database service, account, or external runtime CDN is needed.
   `customers`, `bookings`, and `payments`
 - Restaurant has six pre-filled tables: `dining_tables`, `menu_items`, `customers`,
   `orders`, `order_items`, and `payments`
+- Vending machine testing has six pre-filled tables: `machines`, `products`,
+  `inventory`, `transactions`, `request_attempts`, and `stock_movements`
 - SQL editor with result tables, Ctrl+Enter execution, sample queries, and a
   query builder for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`
 - The SELECT builder can join one additional table using INNER, LEFT,
@@ -65,7 +67,30 @@ Holidays uses `holidays-sql-workbench-db-v1`, Dropship Warehouse uses
 `dropship-sql-workbench-db-v1`, Hotel uses the previous Hotel Warehouse key
 `hotel-warehouse-sql-workbench-db-v1`, Funeral Home uses
 `funeral-sql-workbench-db-v1`, Online Booking uses `booking-sql-workbench-db-v1`,
-and Restaurant uses `restaurant-sql-workbench-db-v1`.
+Restaurant uses `restaurant-sql-workbench-db-v1`, and Vending machine testing
+uses `vending-sql-workbench-db-v1`.
+
+## Vending machine testing model and learning scenarios
+
+The fictional dataset separates HTTP request attempts from transactions and
+stock movements. The interview examples count transaction `TX-1042` and verify
+that product `GLOVES` in `M-001` has stock 9. Three identical 200 responses
+are recorded for that transaction. The count returns zero for a missing ID;
+the stock check explicitly fails if the inventory row is missing.
+
+Other examples examine retries with conflicting payloads, successful responses
+without completed transactions, low stock, ledger discrepancies, completed
+transactions without matching dispenses and machines needing attention.
+Transaction IDs are primary keys, so a count of one establishes presence but
+does not prove a single physical dispense. Stock reconciliation assumes a
+complete ledger starting at zero with opening balances; an absent movement
+is treated as zero, not proof of actual physical stock.
+
+**This is an offline SQL learning model, not a vending service.** Edits do not
+automatically update stock or movements, dispense products, enforce business
+workflows or guarantee idempotency across services. Real systems need atomic
+updates, concurrency control and physical/device reconciliation. Timestamps
+are fictional; do not enter real data.
 
 ## Online Booking model and learning scenarios
 
