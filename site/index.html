@@ -25,6 +25,7 @@
         <option value="funeral">Funeral home</option>
         <option value="booking">Online booking</option>
         <option value="restaurant">Restaurant</option>
+        <option value="vending">Vending machine testing</option>
       </select>
       <label for="role">Demo role</label>
       <select id="role" aria-label="Demo role">
@@ -177,6 +178,20 @@
         service. Edits do not enforce table capacity, inventory, food safety,
         payment workflows or privacy. Do not enter real information.</p>
     </section>
+    <section class="card" id="vending-principles" hidden>
+      <h2>Vending machine testing principles</h2>
+      <p>Request attempts, transactions, inventory and stock movements are separate.
+        TX-1042 was requested three times, but has one completed transaction;
+        product <code>GLOVES</code> has stock 9 in M-001. Run both interview
+        examples: a successful HTTP response alone does not prove correct database state.</p>
+      <p>Transaction IDs are primary keys; count verifies presence, not the number
+        of physical dispenses. Reconcile movements as well. The ledger starts at zero
+        and includes opening balances; missing movements cannot prove physical stock.
+        HTTP 2xx may still correspond to missing, pending or failed transactions.</p>
+      <p class="muted">This is an offline learning model, not a vending service.
+        Edits do not automatically dispense, update stock, record movements, enforce
+        idempotency across systems or simulate concurrency. Do not enter real data.</p>
+    </section>
     <div class="layout" id="workbench" data-is-admin="false">
       <aside class="card sidebar">
         <h2>Schema</h2>
@@ -301,6 +316,7 @@ FULL OUTER JOIN loans l
   <script src="./funeral.js?v=workbench-11"></script>
   <script src="./booking.js?v=workbench-12"></script>
   <script src="./restaurant.js?v=workbench-12"></script>
-  <script src="./app.js?v=workbench-12"></script>
+  <script src="./vending.js?v=workbench-13"></script>
+  <script src="./app.js?v=workbench-13"></script>
 </body>
 </html>
